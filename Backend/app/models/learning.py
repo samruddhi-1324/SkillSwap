@@ -8,13 +8,14 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    String,
     Text,
     Time,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-from app.models.enums import RequestStatus, RequestType, SessionStatus
+from app.models.enums import RequestStatus, RequestType, SessionMode, SessionStatus
 
 PKBigInt = BigInteger().with_variant(Integer, "sqlite")
 
@@ -67,6 +68,9 @@ class LearningRequest(Base):
         nullable=False,
         index=True,
     )
+    planned_duration_weeks: Mapped[int | None] = mapped_column(Integer, nullable=True, default=4)
+    planned_sessions_per_week: Mapped[int | None] = mapped_column(Integer, nullable=True, default=2)
+    planned_sessions_count: Mapped[int | None] = mapped_column(Integer, nullable=True, default=3)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
     learner: Mapped["User"] = relationship(foreign_keys=[learner_id], back_populates="sent_requests")
@@ -129,6 +133,17 @@ class LearningSession(Base):
         SAEnum(SessionStatus, name="session_status_enum"),
         nullable=False,
         default=SessionStatus.SCHEDULED,
+    )
+    session_mode: Mapped[SessionMode] = mapped_column(
+        SAEnum(SessionMode, name="session_mode_enum"),
+        nullable=False,
+        default=SessionMode.ONLINE,
+    )
+    meeting_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    meeting_location: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
+    confirmation_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 

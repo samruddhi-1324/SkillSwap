@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, Field
 
-from app.models.enums import UserRole
+from app.models.enums import BadgeLevel, ProficiencyLevel, UserRole
 from app.schemas.common import ORMModel
 
 
@@ -23,6 +23,8 @@ class BadgeOut(ORMModel):
     badge_name: str
     description: str | None
     points: int
+    skill_id: int | None = None
+    badge_level: BadgeLevel | None = None
 
 
 class AwardBadgeRequest(BaseModel):
@@ -34,6 +36,7 @@ class UserBadgeOut(ORMModel):
     user_badge_id: int
     user_id: int
     badge_id: int
+    achieved_proficiency: ProficiencyLevel | None = None
     awarded_at: datetime
     badge: BadgeOut
 
@@ -65,3 +68,26 @@ class CourseRewardRuleOut(BaseModel):
     category: str | None
     reward_points: int
     active: bool
+
+
+class AdminReviewOut(BaseModel):
+    review_id: int
+    session_id: int
+    reviewer_id: int
+    reviewer_name: str
+    reviewee_id: int
+    reviewee_name: str
+    rating: int
+    comment: str | None = None
+    created_at: datetime
+
+
+class AdminAwardedBadgeOut(BaseModel):
+    user_badge_id: int
+    user_id: int
+    user_name: str
+    badge_id: int
+    badge_name: str
+    badge_level: BadgeLevel | None = None
+    achieved_proficiency: ProficiencyLevel | None = None
+    awarded_at: datetime

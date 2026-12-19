@@ -3,6 +3,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    Enum as SAEnum,
     ForeignKey,
     Integer,
     String,
@@ -12,6 +13,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.models.enums import BadgeLevel, ProficiencyLevel
 
 PKBigInt = BigInteger().with_variant(Integer, "sqlite")
 
@@ -30,6 +32,16 @@ class Badge(Base):
     badge_name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     points: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    skill_id: Mapped[int | None] = mapped_column(
+        PKBigInt,
+        ForeignKey("SKILL.skill_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    badge_level: Mapped[BadgeLevel | None] = mapped_column(
+        SAEnum(BadgeLevel, name="badge_level_enum"),
+        nullable=True,
+    )
 
     user_badges: Mapped[list["UserBadge"]] = relationship(
         back_populates="badge",
@@ -55,6 +67,10 @@ class UserBadge(Base):
         ForeignKey("BADGE.badge_id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+    achieved_proficiency: Mapped[ProficiencyLevel | None] = mapped_column(
+        SAEnum(ProficiencyLevel, name="achieved_proficiency_enum"),
+        nullable=True,
     )
     awarded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
