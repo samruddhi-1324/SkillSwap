@@ -1,11 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { getAccessToken } from '../../api/client';
 import { Avatar } from '../../components/common/Avatar';
-import { EditIcon, MapPinIcon } from '../../components/common/Icons';
+import { Modal } from '../../components/common/Modal';
+import { StarRating } from '../../components/common/StarRating';
+import { EditIcon, MapPinIcon, TrashIcon } from '../../components/common/Icons';
 
 export function ProfilePage() {
-  const { currentUser, profileMode, setProfileMode, updateProfile, setActivePage } =
-    useApp();
+  const {
+    currentUser,
+    profileMode,
+    setProfileMode,
+    updateProfile,
+    deleteProfileAccount,
+    apiRequest,
+    setActivePage,
+  } = useApp();
+
+  const [myReviewsSummary, setMyReviewsSummary] = useState(null);
+
+  useEffect(() => {
+    if (!getAccessToken() || !currentUser?.id) return;
+    const numericId = Number(currentUser.id);
+    if (!Number.isInteger(numericId) || numericId <= 0) return;
+    let cancelled = false;
+    apiRequest(`/reviews/users/${numericId}`)
+      .then((data) => {
+        if (!cancelled) setMyReviewsSummary(data);
+      })
+      .catch(() => {
+        if (!cancelled) setMyReviewsSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser?.id, apiRequest]);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const [form, setForm] = useState({
     name: currentUser.name,
@@ -215,13 +249,26 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => startEdit('edit')}
-          >
-            <EditIcon size={16} /> Edit Profile
-          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => startEdit('edit')}
+            >
+              <EditIcon size={16} /> Edit Profile
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => {
+                setDeletePassword('');
+                setDeleteError('');
+                setDeleteOpen(true);
+              }}
+            >
+              <TrashIcon size={16} /> Delete Profile
+            </button>
+          </div>
         </div>
       </div>
 
@@ -248,7 +295,6 @@ export function ProfilePage() {
             <h3 className="card-title" style={{ marginBottom: 6 }}>
               Work experience
             </h3>
-<<<<<<< HEAD
             {currentUser.experience ? (
               <>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>
@@ -265,21 +311,12 @@ export function ProfilePage() {
                 Not added yet
               </div>
             )}
-=======
-            <div style={{ fontWeight: 600, fontSize: 15 }}>
-              {currentUser.experience.split('—')[0]?.trim() || 'Product Designer'}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
-              {currentUser.experience.split('—')[1]?.trim() || 'Juniper Studio (2022 – Present)'}
-            </div>
->>>>>>> origin/master
 
             <div className="divider" />
 
             <h3 className="card-title" style={{ marginBottom: 6 }}>
               Education
             </h3>
-<<<<<<< HEAD
             {currentUser.education ? (
               <>
                 <div style={{ fontWeight: 600, fontSize: 15 }}>
@@ -296,16 +333,6 @@ export function ProfilePage() {
                 Not added yet
               </div>
             )}
-=======
-            <div style={{ fontWeight: 600, fontSize: 15 }}>
-              {(currentUser.education || 'BFA, Graphic Design').split('—')[0]?.trim()}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
-              {(currentUser.education || 'Portland State University (2016 – 2020)')
-                .split('—')[1]
-                ?.trim() || 'Portland State University (2016 – 2020)'}
-            </div>
->>>>>>> origin/master
           </div>
         </div>
 
@@ -367,6 +394,116 @@ export function ProfilePage() {
           </div>
         </div>
       </div>
+
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">Ratings &amp; Reviews</h3>
+            <p className="card-subtitle">
+              Feedback from learners who completed your sessions.
+            </p>
+          </div>
+          {myReviewsSummary && myReviewsSummary.review_count > 0 && (
+            <div className="flex-center" style={{ gap: 6 }}>
+              <StarRating value={myReviewsSummary.average_rating || 0} size={14} />
+              <strong>{myReviewsSummary.average_rating}</strong>
+              <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                ({myReviewsSummary.review_count} reviews)
+              </span>
+            </div>
+          )}
+        </div>
+        {myReviewsSummary && myReviewsSummary.reviews?.length > 0 ? (
+          <div className="stack-sm">
+            {myReviewsSummary.reviews.map((rev) => (
+              <div
+                key={rev.review_id}
+                style={{
+                  padding: 12,
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                }}
+              >
+                <div className="flex-between">
+                  <strong>{rev.reviewer_name || 'Student'}</strong>
+                  <StarRating value={rev.rating} size={13} />
+                </div>
+                {rev.comment && (
+                  <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {rev.comment}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+            No reviews received yet.
+          </div>
+        )}
+      </div>
+
+      <Modal
+        isOpen={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        title="Delete Profile"
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setDeleteOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="delete-profile-form"
+              className="btn btn-danger"
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting...' : 'Confirm Delete'}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="delete-profile-form"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setDeleteError('');
+            if (!deletePassword) {
+              setDeleteError('Please enter your password to confirm.');
+              return;
+            }
+            setDeleting(true);
+            try {
+              await deleteProfileAccount(deletePassword);
+              setDeleteOpen(false);
+            } catch (err) {
+              setDeleteError(err.message || 'Could not delete profile.');
+            } finally {
+              setDeleting(false);
+            }
+          }}
+        >
+          <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'var(--text-secondary)' }}>
+            This will permanently delete your SkillSwap profile and data. Enter your password to confirm.
+          </p>
+          <div className="form-group" style={{ marginBottom: 0 }}>
+            <label className="form-label">Password</label>
+            <input
+              type="password"
+              className={`form-input ${deleteError ? 'error' : ''}`}
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Enter your password"
+            />
+            {deleteError && <span className="form-error">{deleteError}</span>}
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

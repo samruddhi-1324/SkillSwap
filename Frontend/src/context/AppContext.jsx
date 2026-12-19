@@ -1,24 +1,9 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import {
-  INITIAL_ACTIVITY_LOG,
-  INITIAL_ADMIN_REPORTS,
-  INITIAL_BADGES,
-<<<<<<< HEAD
-  INITIAL_COURSE_REWARDS,
-=======
->>>>>>> origin/master
-  INITIAL_CURRENT_USER,
-  INITIAL_PEERS,
-  INITIAL_REQUESTS,
-  INITIAL_REVIEWS,
-  INITIAL_REWARD_LEDGER,
-  INITIAL_SESSIONS,
-  INITIAL_THREADS,
-} from '../data/mockData';
+import { apiRequest, getAccessToken } from '../api/client';
+import { INITIAL_BADGES, INITIAL_COURSE_REWARDS } from '../data/mockData';
 
 const AppContext = createContext(null);
 
-<<<<<<< HEAD
 const STORAGE_KEY = 'skillswap_state_v3';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -50,9 +35,6 @@ const EMPTY_USER_FALLBACK = {
   skillsTeach: [],
   skillsLearn: [],
 };
-=======
-const STORAGE_KEY = 'skillswap_state_v2';
->>>>>>> origin/master
 
 function loadPersisted(key, fallback) {
   try {
@@ -64,39 +46,23 @@ function loadPersisted(key, fallback) {
 }
 
 export function AppProvider({ children }) {
-<<<<<<< HEAD
   const [users, setUsers] = useState(() => loadPersisted('users', []));
   const [currentUserId, setCurrentUserId] = useState(() =>
     loadPersisted('currentUserId', null)
-=======
-  const [users, setUsers] = useState(() =>
-    loadPersisted('users', [INITIAL_CURRENT_USER, ...INITIAL_PEERS])
-  );
-  const [currentUserId, setCurrentUserId] = useState(() =>
-    loadPersisted('currentUserId', INITIAL_CURRENT_USER.id)
->>>>>>> origin/master
   );
   const [isAdminSession, setIsAdminSession] = useState(() =>
     loadPersisted('isAdminSession', false)
   );
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
-<<<<<<< HEAD
     loadPersisted('isAuthenticated', false)
   );
   const [authView, setAuthView] = useState('login');
-  const [pendingEmail, setPendingEmail] = useState('');
-=======
-    loadPersisted('isAuthenticated', true)
-  );
-  const [authView, setAuthView] = useState('login');
-  const [pendingEmail, setPendingEmail] = useState(INITIAL_CURRENT_USER.email);
->>>>>>> origin/master
+  const [pendingEmail] = useState('');
   const [activePage, setActivePage] = useState(() =>
     loadPersisted('activePage', 'discovery')
   );
   const [profileMode, setProfileMode] = useState('view');
 
-<<<<<<< HEAD
   const [requests, setRequests] = useState(() => loadPersisted('requests', []));
   const [threads, setThreads] = useState(() => loadPersisted('threads', []));
   const [sessions, setSessions] = useState(() => loadPersisted('sessions', []));
@@ -108,24 +74,12 @@ export function AppProvider({ children }) {
   const [rewardLedger, setRewardLedger] = useState([]);
   const [adminReports, setAdminReports] = useState([]);
   const [activityLog, setActivityLog] = useState([]);
-=======
-  const [requests, setRequests] = useState(() =>
-    loadPersisted('requests', INITIAL_REQUESTS)
-  );
-  const [threads, setThreads] = useState(() =>
-    loadPersisted('threads', INITIAL_THREADS)
-  );
-  const [sessions, setSessions] = useState(() =>
-    loadPersisted('sessions', INITIAL_SESSIONS)
-  );
-  const [reviews, setReviews] = useState(() =>
-    loadPersisted('reviews', INITIAL_REVIEWS)
-  );
-  const [badges] = useState(INITIAL_BADGES);
-  const [rewardLedger, setRewardLedger] = useState(INITIAL_REWARD_LEDGER);
-  const [adminReports, setAdminReports] = useState(INITIAL_ADMIN_REPORTS);
-  const [activityLog, setActivityLog] = useState(INITIAL_ACTIVITY_LOG);
->>>>>>> origin/master
+  const [notifications, setNotifications] = useState([]);
+  const [backendCatalogSkills, setBackendCatalogSkills] = useState([]);
+  const [backendTutors, setBackendTutors] = useState([]);
+  const [backendAvailability, setBackendAvailability] = useState([]);
+  const [backendSessions, setBackendSessions] = useState([]);
+  const [backendRequests, setBackendRequests] = useState([]);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
@@ -139,13 +93,10 @@ export function AppProvider({ children }) {
       localStorage.setItem(`${STORAGE_KEY}_threads`, JSON.stringify(threads));
       localStorage.setItem(`${STORAGE_KEY}_sessions`, JSON.stringify(sessions));
       localStorage.setItem(`${STORAGE_KEY}_reviews`, JSON.stringify(reviews));
-<<<<<<< HEAD
       localStorage.setItem(
         `${STORAGE_KEY}_courseRewardRules`,
         JSON.stringify(courseRewardRules)
       );
-=======
->>>>>>> origin/master
     } catch {
       // Ignore storage quota errors
     }
@@ -159,7 +110,6 @@ export function AppProvider({ children }) {
     threads,
     sessions,
     reviews,
-<<<<<<< HEAD
     courseRewardRules,
   ]);
 
@@ -173,18 +123,6 @@ export function AppProvider({ children }) {
   const peers = users.filter(
     (u) => u.id !== currentUser.id && u.role !== 'admin'
   );
-=======
-  ]);
-
-  const baseUser =
-    users.find((u) => u.id === currentUserId) || users[0] || INITIAL_CURRENT_USER;
-
-  const currentUser = isAdminSession
-    ? { ...baseUser, name: 'Alex Rivera', role: 'admin' }
-    : { ...baseUser, role: 'member' };
-
-  const peers = users.filter((u) => u.id !== currentUser.id);
->>>>>>> origin/master
 
   const addToast = useCallback((message, type = 'success') => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -222,7 +160,6 @@ export function AppProvider({ children }) {
   // Auth actions
   const loginUser = (email, asAdmin = false) => {
     const normalized = (email || '').trim().toLowerCase();
-<<<<<<< HEAD
     const matched = users.find((u) => u.email.toLowerCase() === normalized);
     if (!matched) {
       addToast('No account found for this email. Please register first.', 'error');
@@ -237,6 +174,48 @@ export function AppProvider({ children }) {
     addToast(`Welcome back, ${matched.name}!`);
     logActivity(matched.name, 'Signed in to SkillSwap', useAdmin ? 'Admin Console' : 'Web App', 'Auth');
     return true;
+  };
+
+  const loginWithPassword = async ({ email, password }) => {
+    const normalized = (email || '').trim().toLowerCase();
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: normalized,
+        password,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Invalid email or password');
+    }
+    localStorage.setItem(`${STORAGE_KEY}_accessToken`, data.access_token);
+    const backendUser = data.user;
+    const isAdmin = backendUser.role === 'ADMIN';
+
+    setUsers((prev) => {
+      const existing = prev.find((u) => u.email.toLowerCase() === normalized);
+      if (existing) return prev;
+      return [
+        ...prev,
+        {
+          ...EMPTY_USER_FALLBACK,
+          id: String(backendUser.user_id),
+          name: backendUser.name,
+          email: normalized,
+          phone: backendUser.phone || '',
+          role: isAdmin ? 'admin' : 'member',
+          verified: true,
+        },
+      ];
+    });
+    setCurrentUserId(String(backendUser.user_id));
+    setIsAdminSession(isAdmin);
+    setIsAuthenticated(true);
+    setActivePage(isAdmin ? 'admin' : 'discovery');
+    addToast(`Welcome back, ${backendUser.name}!`);
+    return data;
   };
 
   const sendBackendTwoFa = async ({ email, password, channel, phone }) => {
@@ -341,43 +320,26 @@ export function AppProvider({ children }) {
         headline: 'SkillSwap Member',
         bio: '',
         joinedAt: new Date().toISOString().slice(0, 10),
-        verified: false,
-=======
-    if (asAdmin) {
-      setIsAdminSession(true);
-      setIsAuthenticated(true);
-      setActivePage('admin');
-      addToast('Signed in as Admin (Alex Rivera)');
-      logActivity('Alex Rivera', 'Signed in to SkillSwap', 'Admin Console', 'Auth');
-      return;
-    }
-
-    const matched = users.find((u) => u.email.toLowerCase() === normalized);
-    if (matched) {
-      setCurrentUserId(matched.id);
-      setIsAdminSession(false);
-      setIsAuthenticated(true);
-      setActivePage('discovery');
-      addToast(`Welcome back, ${matched.name}!`);
-      logActivity(matched.name, 'Signed in to SkillSwap', 'Web App', 'Auth');
-    } else {
-      const newUser = {
-        ...INITIAL_CURRENT_USER,
-        id: `u-${Date.now()}`,
-        name: normalized.split('@')[0] || 'New Member',
-        email: normalized,
-        headline: 'SkillSwap Member',
-        bio: 'Excited to exchange skills on SkillSwap.',
->>>>>>> origin/master
+        verified: true,
         skillsTeach: [],
         skillsLearn: [],
       };
       setUsers((prev) => [...prev, newUser]);
+      setRequests((prev) =>
+        prev.filter((r) => r.fromUserId !== newUser.id && r.toUserId !== newUser.id)
+      );
+      setSessions((prev) =>
+        prev.filter((s) => s.studentId !== newUser.id && s.tutorId !== newUser.id)
+      );
+      setThreads((prev) =>
+        prev.filter((t) => t.ownerId !== newUser.id && t.partnerId !== newUser.id)
+      );
       setCurrentUserId(newUser.id);
-<<<<<<< HEAD
-      setPendingEmail(normalized);
-      setAuthView('verify-email');
-      addToast('Account created! Please verify your email.', 'info');
+      setIsAdminSession(false);
+      setIsAuthenticated(true);
+      setProfileMode('create');
+      setActivePage('profile');
+      addToast('Account created! Welcome to SkillSwap.');
       logActivity(name, 'Registered new account', normalized, 'Auth');
       return true;
     } catch {
@@ -431,46 +393,22 @@ export function AppProvider({ children }) {
     setProfileMode(isAdmin ? 'view' : 'create');
     setActivePage(isAdmin ? 'admin' : 'profile');
     addToast('Email verified! Welcome to SkillSwap.');
-=======
-      setIsAdminSession(false);
-      setIsAuthenticated(true);
-      setActivePage('discovery');
-      addToast(`Signed in as ${newUser.name}`);
-    }
-  };
-
-  const registerUser = ({ name, email }) => {
-    const normalized = email.trim().toLowerCase();
-    const newUser = {
-      ...INITIAL_CURRENT_USER,
-      id: `u-${Date.now()}`,
-      name: name.trim(),
-      email: normalized,
-      headline: 'SkillSwap Member',
-      bio: '',
-      verified: false,
-      skillsTeach: [],
-      skillsLearn: [],
-    };
-    setUsers((prev) => [...prev, newUser]);
-    setCurrentUserId(newUser.id);
-    setPendingEmail(normalized);
-    setAuthView('verify-email');
-    addToast('Account created! Please verify your email.', 'info');
-    logActivity(name, 'Registered new account', normalized, 'Auth');
-  };
-
-  const completeVerification = () => {
-    updateCurrentUserRecord((u) => ({ ...u, verified: true }));
-    setIsAdminSession(false);
-    setIsAuthenticated(true);
-    setProfileMode('create');
-    setActivePage('profile');
-    addToast('Email verified! Complete your profile to get matched.');
->>>>>>> origin/master
   };
 
   const logoutUser = (targetView = 'login') => {
+    if (getAccessToken()) {
+      apiRequest('/auth/logout', { method: 'POST' }).catch(() => {});
+    }
+    try {
+      localStorage.removeItem(`${STORAGE_KEY}_accessToken`);
+    } catch {
+      // Ignore storage error
+    }
+    setBackendTutors([]);
+    setBackendAvailability([]);
+    setBackendSessions([]);
+    setBackendRequests([]);
+    setNotifications([]);
     setIsAdminSession(false);
     setIsAuthenticated(false);
     setActivePage('discovery');
@@ -478,17 +416,118 @@ export function AppProvider({ children }) {
   };
 
   // Profile actions
-  const updateProfile = (updates) => {
+  const updateProfile = async (updates) => {
+    if (getAccessToken()) {
+      try {
+        await apiRequest('/users/me', {
+          method: 'PUT',
+          body: JSON.stringify({
+            name: updates.name,
+            bio: updates.bio,
+            location: updates.location,
+            phone: updates.phone,
+          }),
+        });
+      } catch (err) {
+        addToast(err.message, 'error');
+        return;
+      }
+    }
     updateCurrentUserRecord((u) => ({ ...u, ...updates }));
     setProfileMode('view');
     addToast('Profile saved successfully.');
     logActivity(currentUser.name, 'Updated profile details', currentUser.name, 'Auth');
   };
 
+  const deleteProfileAccount = async (password) => {
+    if (!password) {
+      throw new Error('Password is required to delete your profile.');
+    }
+    if (getAccessToken()) {
+      await apiRequest('/users/me', {
+        method: 'DELETE',
+        body: JSON.stringify({ password }),
+      });
+    } else if (currentUser.password && currentUser.password !== password) {
+      throw new Error('Incorrect password.');
+    }
+
+    const deletedId = currentUser.id;
+    try {
+      localStorage.removeItem(`${STORAGE_KEY}_accessToken`);
+    } catch {
+      // Ignore storage error
+    }
+    setUsers((prev) => prev.filter((u) => u.id !== deletedId));
+    setRequests((prev) =>
+      prev.filter((r) => r.fromUserId !== deletedId && r.toUserId !== deletedId)
+    );
+    setSessions((prev) =>
+      prev.filter((s) => s.studentId !== deletedId && s.tutorId !== deletedId)
+    );
+    setThreads((prev) =>
+      prev.filter((t) => t.ownerId !== deletedId && t.partnerId !== deletedId)
+    );
+    setCurrentUserId(null);
+    setIsAdminSession(false);
+    setIsAuthenticated(false);
+    setActivePage('discovery');
+    setAuthView('login');
+    addToast('Your profile has been deleted.');
+  };
+
   // Skill actions
-  const addSkill = (skillData) => {
+  const addSkill = async (skillData) => {
+    let backendUserSkillId = null;
+    if (getAccessToken()) {
+      try {
+        let catalog = backendCatalogSkills;
+        if (!catalog || catalog.length === 0) {
+          catalog = await apiRequest('/skills');
+          setBackendCatalogSkills(Array.isArray(catalog) ? catalog : []);
+        }
+        const matched = catalog.find(
+          (s) => s.skill_name.toLowerCase() === skillData.name.trim().toLowerCase()
+        );
+        const levelMap = {
+          Beginner: 'BEGINNER',
+          Intermediate: 'INTERMEDIATE',
+          Advanced: 'ADVANCED',
+          Expert: 'EXPERT',
+        };
+        const created = await apiRequest('/user-skills', {
+          method: 'POST',
+          body: JSON.stringify({
+            ...(matched
+              ? { skill_id: matched.skill_id }
+              : {
+                  custom_skill_name: skillData.name.trim(),
+                  custom_category: skillData.category?.trim() || 'Other',
+                }),
+            skill_type: skillData.mode === 'teach' ? 'TEACHING' : 'LEARNING',
+            proficiency_level: levelMap[skillData.level] || 'INTERMEDIATE',
+            description: skillData.description?.trim() || null,
+            price:
+              skillData.mode === 'teach' &&
+              skillData.price !== '' &&
+              skillData.price != null
+                ? Number(skillData.price)
+                : null,
+          }),
+        });
+        backendUserSkillId = created?.user_skill_id || null;
+        if (!matched) {
+          const refreshedSkills = await apiRequest('/skills').catch(() => []);
+          if (Array.isArray(refreshedSkills)) setBackendCatalogSkills(refreshedSkills);
+        }
+      } catch (err) {
+        addToast(err.message, 'error');
+        return;
+      }
+    }
+
     const newSkill = {
-      id: `sk-${Date.now()}`,
+      id: backendUserSkillId ? String(backendUserSkillId) : `sk-${Date.now()}`,
       ...skillData,
       sessionsCount: 0,
       status: 'Approved',
@@ -508,7 +547,34 @@ export function AppProvider({ children }) {
     logActivity(currentUser.name, `Added ${skillData.mode} skill`, skillData.name, 'Skills');
   };
 
-  const updateSkill = (skillId, mode, updates) => {
+  const updateSkill = async (skillId, mode, updates) => {
+    const numericId = Number(skillId);
+    if (getAccessToken() && Number.isInteger(numericId) && numericId > 0 && updates.level) {
+      const levelMap = {
+        Beginner: 'BEGINNER',
+        Intermediate: 'INTERMEDIATE',
+        Advanced: 'ADVANCED',
+        Expert: 'EXPERT',
+      };
+      try {
+        await apiRequest(`/user-skills/${numericId}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            proficiency_level: levelMap[updates.level] || 'INTERMEDIATE',
+            description: updates.description !== undefined ? updates.description.trim() || null : undefined,
+            price:
+              mode === 'teach'
+                ? updates.price !== '' && updates.price != null
+                  ? Number(updates.price)
+                  : null
+                : undefined,
+          }),
+        });
+      } catch (err) {
+        addToast(err.message, 'error');
+        return;
+      }
+    }
     updateCurrentUserRecord((u) => {
       const key = mode === 'teach' ? 'skillsTeach' : 'skillsLearn';
       return {
@@ -519,7 +585,15 @@ export function AppProvider({ children }) {
     addToast('Skill updated.');
   };
 
-  const removeSkill = (skillId, mode) => {
+  const removeSkill = async (skillId, mode) => {
+    const numericId = Number(skillId);
+    if (getAccessToken() && Number.isInteger(numericId) && numericId > 0) {
+      try {
+        await apiRequest(`/user-skills/${numericId}`, { method: 'DELETE' });
+      } catch {
+        // Ignore if already removed or local-only
+      }
+    }
     updateCurrentUserRecord((u) => {
       const key = mode === 'teach' ? 'skillsTeach' : 'skillsLearn';
       return {
@@ -636,7 +710,7 @@ export function AppProvider({ children }) {
     logActivity(currentUser.name, 'Rejected request/proposal', requestId, 'Requests');
   };
 
-  // Step 3A (Student): Accept Swap Proposal -> Accepted + creates session
+  // Step 3A (Student): Accept Swap Proposal -> Accepted (sessions are booked from real available slots)
   const acceptSwapProposal = (requestId) => {
     const targetReq = requests.find((r) => r.id === requestId);
     if (!targetReq || targetReq.fromUserId !== currentUser.id) return;
@@ -645,26 +719,11 @@ export function AppProvider({ children }) {
       prev.map((r) => (r.id === requestId ? { ...r, status: 'Accepted' } : r))
     );
 
-    const newSession = {
-      id: `ses-${Date.now()}`,
-      partnerId: targetReq.toUserId,
-      partnerName: targetReq.toUserName,
-      studentId: targetReq.fromUserId,
-      tutorId: targetReq.toUserId,
-      skill: targetReq.requestedSkill,
-      role: 'Learner',
-      date: '2026-12-18',
-      time: targetReq.preferredSlot.split(' ').slice(1).join(' ') || '06:00 PM',
-      duration: '45 min',
-      status: 'Upcoming',
-      meetingTopic: `Skill swap: ${targetReq.requestedSkill} ↔ ${targetReq.proposedSwapSkill}`,
-    };
-    setSessions((prev) => [newSession, ...prev]);
-    addToast('Swap accepted! Session added to Upcoming Sessions.');
+    addToast('Swap accepted! Click "Book Sessions" to select your available time slots.');
     logActivity(currentUser.name, 'Accepted skill swap proposal', requestId, 'Sessions');
   };
 
-  // Step 3B (Student): Complete Payment -> Payment Completed + creates session
+  // Step 3B (Student): Complete Payment -> Payment Completed (sessions are booked from real available slots)
   const completePaidProposal = (requestId) => {
     const targetReq = requests.find((r) => r.id === requestId);
     if (!targetReq || targetReq.fromUserId !== currentUser.id) return;
@@ -675,22 +734,7 @@ export function AppProvider({ children }) {
       )
     );
 
-    const newSession = {
-      id: `ses-${Date.now()}`,
-      partnerId: targetReq.toUserId,
-      partnerName: targetReq.toUserName,
-      studentId: targetReq.fromUserId,
-      tutorId: targetReq.toUserId,
-      skill: targetReq.requestedSkill,
-      role: 'Learner',
-      date: '2026-12-18',
-      time: targetReq.preferredSlot.split(' ').slice(1).join(' ') || '06:00 PM',
-      duration: '45 min',
-      status: 'Upcoming',
-      meetingTopic: `Paid session: ${targetReq.requestedSkill} (₹${targetReq.proposedFee})`,
-    };
-    setSessions((prev) => [newSession, ...prev]);
-    addToast(`Payment of ₹${targetReq.proposedFee} completed! Session scheduled.`);
+    addToast(`Payment of ₹${targetReq.proposedFee} completed! Click "Book Sessions" to select slots.`);
     logActivity(
       currentUser.name,
       `Completed payment (₹${targetReq.proposedFee})`,
@@ -736,19 +780,6 @@ export function AppProvider({ children }) {
   };
 
   const markSessionCompleted = (sessionId) => {
-<<<<<<< HEAD
-    const targetSession = sessions.find((s) => s.id === sessionId);
-    const matchedRule = targetSession
-      ? courseRewardRules.find(
-          (r) =>
-            r.active &&
-            r.courseName.toLowerCase() === targetSession.skill.toLowerCase()
-        )
-      : null;
-    const earnedPoints = matchedRule ? Number(matchedRule.rewardPoints) : 100;
-
-=======
->>>>>>> origin/master
     setSessions((prev) =>
       prev.map((s) =>
         s.id === sessionId
@@ -756,7 +787,6 @@ export function AppProvider({ children }) {
               ...s,
               status: 'Completed',
               reviewed: false,
-              certificateId: `CERT-SS-2026-${Math.floor(100 + Math.random() * 899)}`,
             }
           : s
       )
@@ -764,36 +794,8 @@ export function AppProvider({ children }) {
     updateCurrentUserRecord((u) => ({
       ...u,
       sessionsCompleted: u.sessionsCompleted + 1,
-<<<<<<< HEAD
-      rewardPoints: u.rewardPoints + earnedPoints,
-=======
-      rewardPoints: u.rewardPoints + 100,
->>>>>>> origin/master
     }));
-    setRewardLedger((prev) => [
-      {
-        id: `rw-${Date.now()}`,
-<<<<<<< HEAD
-        title: targetSession
-          ? `Course completed: ${targetSession.skill}`
-          : 'Session completion bonus',
-        points: earnedPoints,
-        type: 'earned',
-        date: '2026-12-19',
-      },
-      ...prev,
-    ]);
-    addToast(`Session completed! +${earnedPoints} reward points earned.`);
-=======
-        title: 'Session completion bonus',
-        points: 100,
-        type: 'earned',
-        date: '2026-12-11',
-      },
-      ...prev,
-    ]);
-    addToast('Session completed! +100 reward points earned.');
->>>>>>> origin/master
+    addToast('Session marked as completed!');
   };
 
   const submitSessionReview = (sessionId, { rating, comment, tags }) => {
@@ -896,7 +898,6 @@ export function AppProvider({ children }) {
     addToast('Review visibility updated.');
   };
 
-<<<<<<< HEAD
   const updateCourseRewardRule = (courseName, category, rewardPoints, active = true) => {
     const cleanName = courseName.trim();
     const pts = Math.max(0, Number(rewardPoints) || 0);
@@ -934,8 +935,209 @@ export function AppProvider({ children }) {
     logActivity('Admin', `Updated request to ${status}`, requestId, 'Moderation');
   };
 
-=======
->>>>>>> origin/master
+  // Real Backend Booking, Availability, Sessions & Progress APIs
+  const refreshBackendWorkspace = useCallback(async () => {
+    if (!getAccessToken()) return;
+    const formatLevel = (lvl) => {
+      if (!lvl) return 'Intermediate';
+      return lvl.charAt(0).toUpperCase() + lvl.slice(1).toLowerCase();
+    };
+    const fmt12 = (tStr) => {
+      if (!tStr) return '';
+      const [hStr, mStr] = tStr.slice(0, 5).split(':');
+      let h = Number(hStr);
+      const ap = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ap}`;
+    };
+    const mapBackendSkill = (us, mode) => ({
+      id: String(us.user_skill_id),
+      skillId: us.skill_id,
+      name: us.skill?.skill_name || 'Skill',
+      category: us.skill?.category || 'General',
+      level: formatLevel(us.proficiency_level),
+      mode,
+      description: us.description || us.skill?.description || '',
+      price: us.price != null ? Number(us.price) : null,
+      sessionsCount: 0,
+      status: 'Approved',
+    });
+
+    try {
+      const [me, mySkills, skills, tutors, avail, reqs, ses, notifs] = await Promise.all([
+        apiRequest('/users/me'),
+        apiRequest('/user-skills').catch(() => []),
+        apiRequest('/skills').catch(() => []),
+        apiRequest('/discovery/tutors').catch(() => []),
+        apiRequest('/availability/me').catch(() => []),
+        apiRequest('/requests').catch(() => []),
+        apiRequest('/sessions').catch(() => []),
+        apiRequest('/notifications').catch(() => []),
+      ]);
+      setBackendCatalogSkills(Array.isArray(skills) ? skills : []);
+      setBackendAvailability(Array.isArray(avail) ? avail : []);
+      setBackendRequests(Array.isArray(reqs) ? reqs : []);
+      setBackendSessions(Array.isArray(ses) ? ses : []);
+      setNotifications(Array.isArray(notifs) ? notifs : []);
+
+      // Hydrate current user + tutors directly from SQLite backend (drop deleted/stale cached users)
+      const safeTutors = Array.isArray(tutors) ? tutors : [];
+      setBackendTutors(safeTutors);
+
+      const tutorAvails =
+        safeTutors.length > 0
+          ? await Promise.all(
+              safeTutors.map((t) =>
+                apiRequest(`/availability/users/${t.user_id}`).catch(() => [])
+              )
+            )
+          : [];
+
+      const hydratedTutors = safeTutors.map((t, idx) => ({
+        ...EMPTY_USER_FALLBACK,
+        id: String(t.user_id),
+        name: t.name,
+        bio: t.bio || '',
+        location: t.location || '',
+        role: 'member',
+        status: 'Active',
+        rating: t.average_rating ?? 0,
+        reviewCount: t.review_count ?? 0,
+        skillsTeach: (t.teaching_skills || []).map((s) => mapBackendSkill(s, 'teach')),
+        skillsLearn: (t.learning_skills || []).map((s) => mapBackendSkill(s, 'learn')),
+        availability: (Array.isArray(tutorAvails[idx]) ? tutorAvails[idx] : []).map(
+          (a) => `${a.day_of_week.slice(0, 3)} ${fmt12(a.start_time)} – ${fmt12(a.end_time)}`
+        ),
+      }));
+
+      if (me && me.user_id) {
+        const myId = String(me.user_id);
+        const teachList = (Array.isArray(mySkills) ? mySkills : [])
+          .filter((s) => s.skill_type === 'TEACHING')
+          .map((s) => mapBackendSkill(s, 'teach'));
+        const learnList = (Array.isArray(mySkills) ? mySkills : [])
+          .filter((s) => s.skill_type === 'LEARNING')
+          .map((s) => mapBackendSkill(s, 'learn'));
+        const formattedAvail = (Array.isArray(avail) ? avail : []).map(
+          (a) => `${a.day_of_week.slice(0, 3)} ${fmt12(a.start_time)} – ${fmt12(a.end_time)}`
+        );
+
+        setUsers((prev) => {
+          const exists = prev.find((u) => u.id === myId);
+          const mergedMe = {
+            ...EMPTY_USER_FALLBACK,
+            ...(exists || {}),
+            id: myId,
+            name: me.name,
+            email: me.email.toLowerCase(),
+            phone: me.phone || '',
+            bio: me.bio ?? (exists?.bio || ''),
+            location: me.location ?? (exists?.location || ''),
+            role: me.role === 'ADMIN' ? 'admin' : 'member',
+            verified: true,
+            skillsTeach: teachList,
+            skillsLearn: learnList,
+            availability: formattedAvail,
+          };
+          const map = new Map();
+          map.set(myId, mergedMe);
+          hydratedTutors.forEach((ht) => {
+            if (ht.id !== myId) {
+              const prevTutor = prev.find((u) => u.id === ht.id);
+              map.set(ht.id, { ...(prevTutor || {}), ...ht });
+            }
+          });
+          return Array.from(map.values());
+        });
+      }
+    } catch (err) {
+      // If the user was deleted from the DB or token expired, wipe stale cached session/users
+      if (err && (err.status === 401 || /not authenticated|unauthorized|user not found/i.test(err.message || ''))) {
+        try {
+          localStorage.removeItem(`${STORAGE_KEY}_accessToken`);
+        } catch {
+          // Ignore storage error
+        }
+        setUsers([]);
+        setCurrentUserId(null);
+        setRequests([]);
+        setThreads([]);
+        setSessions([]);
+        setReviews([]);
+        setBackendTutors([]);
+        setBackendAvailability([]);
+        setBackendRequests([]);
+        setBackendSessions([]);
+        setNotifications([]);
+        setIsAdminSession(false);
+        setIsAuthenticated(false);
+        setAuthView('login');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && getAccessToken()) {
+      refreshBackendWorkspace();
+    }
+  }, [isAuthenticated, refreshBackendWorkspace]);
+
+  const apiFetchAvailableSlots = useCallback(async (teacherId, targetDate, durationMinutes = 60) => {
+    return apiRequest(
+      `/availability/${teacherId}/slots?target_date=${encodeURIComponent(targetDate)}&duration_minutes=${durationMinutes}`
+    );
+  }, []);
+
+  const apiCreateAvailability = async ({ day_of_week, start_time, end_time, timezone = 'UTC' }) => {
+    const created = await apiRequest('/availability', {
+      method: 'POST',
+      body: JSON.stringify({ day_of_week, start_time, end_time, timezone }),
+    });
+    await refreshBackendWorkspace();
+    addToast('Availability slot saved.');
+    return created;
+  };
+
+  const apiDeleteAvailability = async (availabilityId) => {
+    await apiRequest(`/availability/${availabilityId}`, { method: 'DELETE' });
+    await refreshBackendWorkspace();
+    addToast('Availability slot removed.');
+  };
+
+  const apiCreateBookingRequest = async (payload) => {
+    const created = await apiRequest('/requests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    await refreshBackendWorkspace();
+    addToast('Booking request sent! Slot temporarily reserved for 24 hours.');
+    return created;
+  };
+
+  const apiSessionAction = async (sessionId, action, body = null) => {
+    const updated = await apiRequest(`/sessions/${sessionId}/${action}`, {
+      method: 'PATCH',
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    await refreshBackendWorkspace();
+    addToast(`Session ${action} successful.`);
+    return updated;
+  };
+
+  const apiRescheduleSession = async (sessionId, payload) => {
+    const newSes = await apiRequest(`/sessions/${sessionId}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    await refreshBackendWorkspace();
+    addToast('Reschedule request sent. Original session marked cancelled.');
+    return newSes;
+  };
+
+  const apiFetchCourseProgress = useCallback(async (requestId) => {
+    return apiRequest(`/requests/${requestId}/progress`);
+  }, []);
+
   const value = {
     isAuthenticated,
     authView,
@@ -953,10 +1155,7 @@ export function AppProvider({ children }) {
     sessions,
     reviews,
     badges,
-<<<<<<< HEAD
     courseRewardRules,
-=======
->>>>>>> origin/master
     rewardLedger,
     adminReports,
     activityLog,
@@ -964,16 +1163,15 @@ export function AppProvider({ children }) {
     addToast,
     dismissToast,
     loginUser,
-<<<<<<< HEAD
+    loginWithPassword,
     loginAdmin,
     sendBackendTwoFa,
     verifyBackendTwoFa,
-=======
->>>>>>> origin/master
     registerUser,
     completeVerification,
     logoutUser,
     updateProfile,
+    deleteProfileAccount,
     addSkill,
     updateSkill,
     removeSkill,
@@ -992,11 +1190,23 @@ export function AppProvider({ children }) {
     updateSkillModeration,
     resolveReport,
     toggleReviewVisibility,
-<<<<<<< HEAD
     updateCourseRewardRule,
     adminUpdateRequestStatus,
-=======
->>>>>>> origin/master
+    notifications,
+    backendCatalogSkills,
+    backendTutors,
+    backendAvailability,
+    backendSessions,
+    backendRequests,
+    refreshBackendWorkspace,
+    apiFetchAvailableSlots,
+    apiCreateAvailability,
+    apiDeleteAvailability,
+    apiCreateBookingRequest,
+    apiSessionAction,
+    apiRescheduleSession,
+    apiFetchCourseProgress,
+    apiRequest,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
