@@ -248,18 +248,55 @@ export function ProfilePage() {
             <h3 className="card-title" style={{ marginBottom: 6 }}>
               Work experience
             </h3>
+<<<<<<< HEAD
+            {currentUser.experience ? (
+              <>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>
+                  {currentUser.experience.split('—')[0]?.trim()}
+                </div>
+                {currentUser.experience.includes('—') && (
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {currentUser.experience.split('—')[1]?.trim()}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                Not added yet
+              </div>
+            )}
+=======
             <div style={{ fontWeight: 600, fontSize: 15 }}>
               {currentUser.experience.split('—')[0]?.trim() || 'Product Designer'}
             </div>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
               {currentUser.experience.split('—')[1]?.trim() || 'Juniper Studio (2022 – Present)'}
             </div>
+>>>>>>> origin/master
 
             <div className="divider" />
 
             <h3 className="card-title" style={{ marginBottom: 6 }}>
               Education
             </h3>
+<<<<<<< HEAD
+            {currentUser.education ? (
+              <>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>
+                  {currentUser.education.split('—')[0]?.trim()}
+                </div>
+                {currentUser.education.includes('—') && (
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
+                    {currentUser.education.split('—')[1]?.trim()}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                Not added yet
+              </div>
+            )}
+=======
             <div style={{ fontWeight: 600, fontSize: 15 }}>
               {(currentUser.education || 'BFA, Graphic Design').split('—')[0]?.trim()}
             </div>
@@ -268,6 +305,7 @@ export function ProfilePage() {
                 .split('—')[1]
                 ?.trim() || 'Portland State University (2016 – 2020)'}
             </div>
+>>>>>>> origin/master
           </div>
         </div>
 

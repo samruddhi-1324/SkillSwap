@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+import { useEffect, useState } from 'react';
+=======
+>>>>>>> origin/master
 import { AppProvider, useApp } from './context/AppContext';
 import { Topbar } from './components/layout/Topbar';
 import { ToastContainer } from './components/common/Toast';
@@ -9,9 +13,47 @@ import { SkillsPage } from './pages/skills/SkillsPage';
 import { ProgressPage } from './pages/progress/ProgressPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
 import { AdminPage } from './pages/admin/AdminPage';
+<<<<<<< HEAD
+import { AdminLogin } from './pages/admin/AdminLogin';
+
+function isAdminPath() {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  return path === '/admin' || path.startsWith('/admin/');
+}
 
 function SkillSwapShell() {
   const { isAuthenticated, activePage, currentUser, toasts, dismissToast } = useApp();
+  const [adminRoute, setAdminRoute] = useState(isAdminPath);
+
+  useEffect(() => {
+    const onPopState = () => setAdminRoute(isAdminPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  if (adminRoute) {
+    if (!isAuthenticated || currentUser.role !== 'admin') {
+      return (
+        <>
+          <AdminLogin />
+          <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+        </>
+      );
+    }
+
+    return (
+      <div className="admin-shell">
+        <Topbar />
+        <AdminPage />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </div>
+    );
+  }
+=======
+
+function SkillSwapShell() {
+  const { isAuthenticated, activePage, currentUser, toasts, dismissToast } = useApp();
+>>>>>>> origin/master
 
   if (!isAuthenticated) {
     return (
@@ -22,6 +64,8 @@ function SkillSwapShell() {
     );
   }
 
+<<<<<<< HEAD
+=======
   if (activePage === 'admin' && currentUser.role === 'admin') {
     return (
       <div className="admin-shell">
@@ -32,6 +76,7 @@ function SkillSwapShell() {
     );
   }
 
+>>>>>>> origin/master
   const renderPage = () => {
     switch (activePage) {
       case 'discovery':
