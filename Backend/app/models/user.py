@@ -1,4 +1,5 @@
 from datetime import datetime, time, timezone
+from decimal import Decimal
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
@@ -7,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
     Time,
@@ -129,6 +131,8 @@ class UserSkill(Base):
         SAEnum(ProficiencyLevel, name="proficiency_level_enum"),
         nullable=False,
     )
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    price: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
     user: Mapped["User"] = relationship(back_populates="skills")

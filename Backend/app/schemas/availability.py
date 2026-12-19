@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import date, time
 from pydantic import BaseModel, Field, model_validator
 
 from app.models.enums import DayOfWeek
@@ -38,4 +38,13 @@ class OverlappingSlotOut(BaseModel):
     day_of_week: DayOfWeek
     start_time: time
     end_time: time
+    timezone: str
+
+
+class AvailableSlotOut(BaseModel):
+    session_date: date
+    day_of_week: DayOfWeek
+    start_time: time
+    end_time: time
+    duration_minutes: int
     timezone: str

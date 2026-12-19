@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.exceptions import AppException, ConflictException, ForbiddenException, NotFoundException
-from app.models.enums import PaymentStatus, RequestStatus, RequestType, UserRole
-from app.models.learning import LearningRequest
+from app.models.enums import PaymentStatus, RequestStatus, RequestType, SessionStatus, UserRole
+from app.models.learning import LearningRequest, LearningSession
 from app.models.payment import Payment
 from app.models.user import User
 from app.schemas.payment import PaymentInitiateRequest, PaymentVerifyRequest
@@ -46,6 +46,7 @@ def initiate_payment(
     tx_ref = f"MOCK-{req.request_id}-{uuid.uuid4().hex[:12].upper()}"
     payment = Payment(
         request_id=req.request_id,
+        session_id=payload.session_id,
         payer_id=req.learner_id,
         payee_id=req.teacher_id,
         amount=payload.amount,
@@ -99,6 +100,17 @@ def verify_payment(
     payment.payment_status = payload.payment_status
     if payload.payment_status == PaymentStatus.SUCCESS:
         payment.paid_at = datetime.now(timezone.utc)
+        pending_pay_sessions = list(
+            db.scalars(
+                select(LearningSession).where(
+                    LearningSession.request_id == payment.request_id,
+                    LearningSession.session_status == SessionStatus.PENDING_PAYMENT,
+                )
+            ).all()
+        )
+        for ses in pending_pay_sessions:
+            ses.session_status = SessionStatus.SCHEDULED
+            db.add(ses)
 
     db.add(payment)
     db.commit()

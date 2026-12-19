@@ -1,13 +1,9 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-<<<<<<< HEAD
 import {
   SKILL_CATEGORIES,
   SKILL_SUBCATEGORIES_BY_CATEGORY,
 } from '../../data/mockData';
-=======
-import { SKILL_CATEGORIES } from '../../data/mockData';
->>>>>>> origin/master
 import { Modal } from '../../components/common/Modal';
 import {
   BookOpenIcon,
@@ -25,44 +21,40 @@ export function SkillsPage() {
   const [editingSkill, setEditingSkill] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-<<<<<<< HEAD
   const defaultCategory = SKILL_CATEGORIES[0];
   const defaultSubcategories = SKILL_SUBCATEGORIES_BY_CATEGORY[defaultCategory] || [];
 
   const [form, setForm] = useState({
     name: defaultSubcategories[0] || '',
     category: defaultCategory,
-=======
-  const [form, setForm] = useState({
-    name: '',
-    category: SKILL_CATEGORIES[0],
->>>>>>> origin/master
+    customCategory: '',
+    customName: '',
     level: 'Intermediate',
     mode: 'teach',
+    courseSessions: 3,
+    price: '',
     description: '',
   });
   const [errors, setErrors] = useState({});
 
-<<<<<<< HEAD
   const availableSubcategories =
-    SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
+    form.category === '__other__'
+      ? []
+      : SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
 
   const openAddModal = (mode) => {
     setEditingSkill(null);
     const cat = SKILL_CATEGORIES[0];
     const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[cat] || [];
     setForm({
-      name: subs[0] || '',
+      name: subs[0] || '__other__',
       category: cat,
-=======
-  const openAddModal = (mode) => {
-    setEditingSkill(null);
-    setForm({
-      name: '',
-      category: SKILL_CATEGORIES[0],
->>>>>>> origin/master
+      customCategory: '',
+      customName: '',
       level: mode === 'teach' ? 'Intermediate' : 'Beginner',
       mode,
+      courseSessions: 3,
+      price: '',
       description: '',
     });
     setErrors({});
@@ -71,70 +63,86 @@ export function SkillsPage() {
 
   const openEditModal = (skill) => {
     setEditingSkill(skill);
-<<<<<<< HEAD
-    const validCat = SKILL_CATEGORIES.includes(skill.category)
-      ? skill.category
-      : SKILL_CATEGORIES[0];
-    const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[validCat] || [];
-    const validName = subs.includes(skill.name) ? skill.name : subs[0] || '';
+    const isKnownCat = SKILL_CATEGORIES.includes(skill.category);
+    const subs = isKnownCat ? SKILL_SUBCATEGORIES_BY_CATEGORY[skill.category] || [] : [];
+    const isKnownName = isKnownCat && subs.includes(skill.name);
     setForm({
-      name: validName,
-      category: validCat,
-=======
-    setForm({
-      name: skill.name,
-      category: skill.category,
->>>>>>> origin/master
+      name: isKnownName ? skill.name : '__other__',
+      category: isKnownCat ? skill.category : '__other__',
+      customCategory: isKnownCat ? '' : skill.category || '',
+      customName: isKnownName ? '' : skill.name || '',
       level: skill.level,
       mode: skill.mode,
+      courseSessions: skill.courseSessions || 3,
+      price: skill.price != null ? String(skill.price) : '',
       description: skill.description,
     });
     setErrors({});
     setModalOpen(true);
   };
 
-<<<<<<< HEAD
   const handleCategoryChange = (nextCategory) => {
-    const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[nextCategory] || [];
+    const subs =
+      nextCategory === '__other__'
+        ? []
+        : SKILL_SUBCATEGORIES_BY_CATEGORY[nextCategory] || [];
     setForm((prev) => ({
       ...prev,
       category: nextCategory,
-      name: subs[0] || '',
+      customCategory: nextCategory === '__other__' ? prev.customCategory : '',
+      name: nextCategory === '__other__' ? '__other__' : subs[0] || '__other__',
+      customName: nextCategory === '__other__' ? prev.customName : '',
     }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const errs = {};
-    const validSubs = SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
-    if (!form.name.trim()) {
-      errs.name = 'Subcategory / skill is required.';
-    } else if (!validSubs.includes(form.name.trim())) {
-      errs.name = `${form.name} is not a valid subcategory under ${form.category}.`;
+    const resolvedCategory =
+      form.category === '__other__' ? form.customCategory.trim() : form.category;
+    const resolvedName =
+      form.name === '__other__' ? form.customName.trim() : form.name.trim();
+
+    if (!resolvedCategory) {
+      errs.category = 'Please enter a category name.';
     }
-=======
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const errs = {};
-    if (!form.name.trim()) errs.name = 'Skill name is required.';
->>>>>>> origin/master
+    if (!resolvedName) {
+      errs.name = 'Please select a subcategory or enter a custom skill name.';
+    } else if (form.category !== '__other__' && form.name !== '__other__') {
+      const validSubs = SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
+      if (!validSubs.includes(resolvedName)) {
+        errs.name = `${resolvedName} is not a valid subcategory under ${form.category}.`;
+      }
+    }
+    if (form.mode === 'teach' && form.price !== '' && (Number.isNaN(Number(form.price)) || Number(form.price) < 0)) {
+      errs.price = 'Enter a valid amount (0 or higher).';
+    }
     if (!form.description.trim()) errs.description = 'Short description is required.';
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
+    const normalizedPrice =
+      form.mode === 'teach' && form.price !== '' ? Number(form.price) : null;
+
     if (editingSkill) {
       updateSkill(editingSkill.id, editingSkill.mode, {
-        name: form.name.trim(),
-        category: form.category,
+        name: resolvedName,
+        category: resolvedCategory,
         level: form.level,
+        courseSessions:
+          editingSkill.mode === 'teach' ? Number(form.courseSessions) || 3 : undefined,
+        price: editingSkill.mode === 'teach' ? normalizedPrice : undefined,
         description: form.description.trim(),
       });
     } else {
       addSkill({
-        name: form.name.trim(),
-        category: form.category,
+        name: resolvedName,
+        category: resolvedCategory,
         level: form.level,
         mode: form.mode,
+        courseSessions:
+          form.mode === 'teach' ? Number(form.courseSessions) || 3 : undefined,
+        price: form.mode === 'teach' ? normalizedPrice : undefined,
         description: form.description.trim(),
       });
     }
@@ -150,10 +158,25 @@ export function SkillsPage() {
         borderBottom: '1px solid var(--border-subtle)',
       }}
     >
-      <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-primary)' }}>
-        {skill.name}
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-primary)' }}>
+          {skill.name}
+        </div>
+        {skill.description && (
+          <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
+            {skill.description}
+          </div>
+        )}
       </div>
-      <div className="flex-center" style={{ gap: 8 }}>
+      <div className="flex-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {skill.mode === 'teach' && skill.price != null && Number(skill.price) > 0 && (
+          <span className="badge badge-amber">₹{Number(skill.price)}</span>
+        )}
+        {skill.mode === 'teach' && (
+          <span className="badge badge-green">
+            {skill.courseSessions || 3} sessions
+          </span>
+        )}
         <span className="badge badge-blue">{skill.level}</span>
         <button
           type="button"
@@ -335,75 +358,70 @@ export function SkillsPage() {
             </div>
           )}
 
-<<<<<<< HEAD
-=======
-          <div className="form-group">
-            <label className="form-label">Skill name</label>
-            <input
-              type="text"
-              className={`form-input ${errors.name ? 'error' : ''}`}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Photography"
-            />
-            {errors.name && <span className="form-error">{errors.name}</span>}
-          </div>
-
->>>>>>> origin/master
           <div className="grid-2" style={{ gap: 12 }}>
             <div className="form-group">
               <label className="form-label">Category</label>
               <select
-                className="form-select"
+                className={`form-select ${errors.category ? 'error' : ''}`}
                 value={form.category}
-<<<<<<< HEAD
                 onChange={(e) => handleCategoryChange(e.target.value)}
-=======
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
->>>>>>> origin/master
               >
                 {SKILL_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
+                <option value="__other__">Other</option>
               </select>
+              {form.category === '__other__' && (
+                <input
+                  type="text"
+                  className={`form-input ${errors.category ? 'error' : ''}`}
+                  style={{ marginTop: 8 }}
+                  value={form.customCategory}
+                  onChange={(e) => setForm({ ...form, customCategory: e.target.value })}
+                  placeholder="Enter custom category..."
+                />
+              )}
+              {errors.category && <span className="form-error">{errors.category}</span>}
             </div>
 
             <div className="form-group">
-<<<<<<< HEAD
               <label className="form-label">Subcategory / Skill</label>
               <select
                 className={`form-select ${errors.name ? 'error' : ''}`}
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    name: e.target.value,
+                    customName: e.target.value === '__other__' ? form.customName : '',
+                  })
+                }
               >
                 {availableSubcategories.map((sub) => (
                   <option key={sub} value={sub}>
                     {sub}
                   </option>
                 ))}
+                <option value="__other__">Other</option>
               </select>
+              {form.name === '__other__' && (
+                <input
+                  type="text"
+                  className={`form-input ${errors.name ? 'error' : ''}`}
+                  style={{ marginTop: 8 }}
+                  value={form.customName}
+                  onChange={(e) => setForm({ ...form, customName: e.target.value })}
+                  placeholder="Enter custom skill name..."
+                />
+              )}
               {errors.name && <span className="form-error">{errors.name}</span>}
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Proficiency level</label>
-            <select
-              className="form-select"
-              value={form.level}
-              onChange={(e) => setForm({ ...form, level: e.target.value })}
-            >
-              {LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {lvl}
-                </option>
-              ))}
-            </select>
-          </div>
-
-=======
+          <div className="grid-2" style={{ gap: 12 }}>
+            <div className="form-group">
               <label className="form-label">Proficiency level</label>
               <select
                 className="form-select"
@@ -417,9 +435,40 @@ export function SkillsPage() {
                 ))}
               </select>
             </div>
+
+            {form.mode === 'teach' && (
+              <div className="form-group">
+                <label className="form-label">Number of sessions for this course</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  className="form-input"
+                  value={form.courseSessions}
+                  onChange={(e) =>
+                    setForm({ ...form, courseSessions: Number(e.target.value) })
+                  }
+                />
+              </div>
+            )}
           </div>
 
->>>>>>> origin/master
+          {form.mode === 'teach' && (
+            <div className="form-group">
+              <label className="form-label">Paid tutoring amount (₹) — optional</label>
+              <input
+                type="number"
+                min={0}
+                step="1"
+                className={`form-input ${errors.price ? 'error' : ''}`}
+                value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                placeholder="e.g. 500 (for learners who prefer to pay instead of swapping)"
+              />
+              {errors.price && <span className="form-error">{errors.price}</span>}
+            </div>
+          )}
+
           <div className="form-group" style={{ marginBottom: 0 }}>
             <label className="form-label">Description</label>
             <textarea

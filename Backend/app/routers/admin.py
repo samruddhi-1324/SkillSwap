@@ -6,6 +6,8 @@ from app.middleware.auth import require_admin
 from app.models.user import User
 from app.schemas.auth import UserOut
 from app.schemas.badge_admin import (
+    AdminAwardedBadgeOut,
+    AdminReviewOut,
     AdminStatsOut,
     AdminUserRoleUpdate,
     CourseRewardRuleOut,
@@ -66,6 +68,22 @@ def list_payments(
     db: Session = Depends(get_db),
 ) -> list[PaymentOut]:
     return [PaymentOut.model_validate(p) for p in admin_service.list_all_payments(db)]
+
+
+@router.get("/reviews", response_model=list[AdminReviewOut])
+def list_reviews(
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> list[AdminReviewOut]:
+    return admin_service.list_all_reviews(db)
+
+
+@router.get("/user-badges", response_model=list[AdminAwardedBadgeOut])
+def list_user_badges(
+    _admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> list[AdminAwardedBadgeOut]:
+    return admin_service.list_all_user_badges(db)
 
 
 @router.get("/course-rewards", response_model=list[CourseRewardRuleOut])

@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, status
+from datetime import date
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -8,6 +9,7 @@ from app.schemas.availability import (
     AvailabilityCreateRequest,
     AvailabilityOut,
     AvailabilityUpdateRequest,
+    AvailableSlotOut,
     OverlappingSlotOut,
 )
 from app.schemas.common import MessageResponse
@@ -66,6 +68,22 @@ def get_user_availability(
 ) -> list[AvailabilityOut]:
     items = availability_service.list_user_availability(db, user_id)
     return [AvailabilityOut.model_validate(i) for i in items]
+
+
+@router.get("/{user_id}/slots", response_model=list[AvailableSlotOut])
+def get_available_slots(
+    user_id: int,
+    target_date: date = Query(...),
+    duration_minutes: int = Query(default=60),
+    _current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[AvailableSlotOut]:
+    return availability_service.generate_available_slots(
+        db=db,
+        user_id=user_id,
+        target_date=target_date,
+        duration_minutes=duration_minutes,
+    )
 
 
 @router.get("/overlap/{other_user_id}", response_model=list[OverlappingSlotOut])

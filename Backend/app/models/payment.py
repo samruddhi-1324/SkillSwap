@@ -38,6 +38,12 @@ class Payment(Base):
         nullable=False,
         index=True,
     )
+    session_id: Mapped[int | None] = mapped_column(
+        PKBigInt,
+        ForeignKey("LEARNING_SESSION.session_id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     payer_id: Mapped[int] = mapped_column(
         PKBigInt,
         ForeignKey("USER.user_id", ondelete="CASCADE"),
