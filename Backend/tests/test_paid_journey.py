@@ -25,6 +25,12 @@ class TestPaidTutoringJourney(BaseAPITestCase):
             headers=self.auth_header(rakesh_token),
             json={"skill_id": python_id, "skill_type": "TEACHING", "proficiency_level": "EXPERT"},
         )
+        # 2026-12-27 is Sunday
+        self.client.post(
+            "/api/v1/availability",
+            headers=self.auth_header(rakesh_token),
+            json={"day_of_week": "SUNDAY", "start_time": "15:00:00", "end_time": "18:00:00", "timezone": "UTC"},
+        )
 
         # PAID request must NOT include offered_skill_id
         bad_paid = self.client.post(
