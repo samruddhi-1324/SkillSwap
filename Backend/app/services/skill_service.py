@@ -87,6 +87,11 @@ def update_skill(db: Session, skill_id: int, payload: SkillUpdateRequest) -> Ski
         raise NotFoundException("Skill not found", code="SKILL_NOT_FOUND")
 
     updates = payload.model_dump(exclude_unset=True)
+    target_name = updates.get("skill_name", skill.skill_name)
+    target_category = updates.get("category", skill.category)
+    if target_name is not None:
+        validate_skill_category_pair(target_name, target_category)
+
     if "skill_name" in updates and updates["skill_name"] is not None:
         new_name = updates["skill_name"].strip()
         dup = db.scalar(
@@ -126,14 +131,31 @@ def list_user_skills(db: Session, user_id: int, skill_type: SkillType | None = N
 
 
 def add_user_skill(db: Session, user_id: int, payload: UserSkillCreateRequest) -> UserSkill:
-    skill = db.get(Skill, payload.skill_id)
-    if skill is None:
-        raise NotFoundException("Skill not found", code="SKILL_NOT_FOUND")
+    skill = None
+    if payload.skill_id is not None:
+        skill = db.get(Skill, payload.skill_id)
+        if skill is None:
+            raise NotFoundException("Skill not found", code="SKILL_NOT_FOUND")
+    elif payload.custom_skill_name and payload.custom_skill_name.strip():
+        skill_name = payload.custom_skill_name.strip()
+        category = payload.custom_category.strip() if payload.custom_category else None
+        validate_skill_category_pair(skill_name, category)
+        skill = db.scalar(select(Skill).where(Skill.skill_name.ilike(skill_name)))
+        if skill is None:
+            skill = Skill(
+                skill_name=skill_name,
+                category=category,
+                description=payload.description.strip() if payload.description else None,
+            )
+            db.add(skill)
+            db.flush()
+    else:
+        raise AppException("Either skill_id or custom_skill_name is required", code="SKILL_REQUIRED")
 
     existing = db.scalar(
         select(UserSkill).where(
             UserSkill.user_id == user_id,
-            UserSkill.skill_id == payload.skill_id,
+            UserSkill.skill_id == skill.skill_id,
             UserSkill.skill_type == payload.skill_type,
         )
     )
@@ -145,9 +167,11 @@ def add_user_skill(db: Session, user_id: int, payload: UserSkillCreateRequest) -
 
     user_skill = UserSkill(
         user_id=user_id,
-        skill_id=payload.skill_id,
+        skill_id=skill.skill_id,
         skill_type=payload.skill_type,
         proficiency_level=payload.proficiency_level,
+        description=payload.description.strip() if payload.description else None,
+        price=payload.price if payload.skill_type == SkillType.TEACHING else None,
     )
     db.add(user_skill)
     db.commit()
@@ -172,6 +196,10 @@ def update_user_skill(
         raise ForbiddenException("Cannot modify another user's skills")
 
     user_skill.proficiency_level = payload.proficiency_level
+    if payload.description is not None:
+        user_skill.description = payload.description.strip() or None
+    if user_skill.skill_type == SkillType.TEACHING and "price" in payload.model_fields_set:
+        user_skill.price = payload.price
     db.add(user_skill)
     db.commit()
     db.refresh(user_skill)

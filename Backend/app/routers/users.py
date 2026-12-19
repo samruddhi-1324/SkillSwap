@@ -2,9 +2,11 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.middleware.auth import get_current_user
+from app.core.security import revoke_token
+from app.middleware.auth import TokenContext, get_current_user, get_token_context
 from app.models.user import User
-from app.schemas.auth import PublicUserOut, UserOut, UserUpdateRequest
+from app.schemas.auth import DeleteAccountRequest, PublicUserOut, UserOut, UserUpdateRequest
+from app.schemas.common import MessageResponse
 from app.services import user_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -23,6 +25,17 @@ def update_my_profile(
 ) -> UserOut:
     updated = user_service.update_user_profile(db, current_user, payload)
     return UserOut.model_validate(updated)
+
+
+@router.delete("/me", response_model=MessageResponse)
+def delete_my_profile(
+    payload: DeleteAccountRequest,
+    ctx: TokenContext = Depends(get_token_context),
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    user_service.delete_user_account(db, ctx.user, payload.password)
+    revoke_token(ctx.jti)
+    return MessageResponse(message="Account deleted successfully")
 
 
 @router.get("/{user_id}", response_model=PublicUserOut)

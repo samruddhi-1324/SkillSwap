@@ -79,3 +79,7 @@ class TwoFactorSendResponse(BaseModel):
 class TwoFactorVerifyRequest(BaseModel):
     email: EmailStr
     otp: str = Field(min_length=6, max_length=6)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)

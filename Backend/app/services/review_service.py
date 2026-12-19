@@ -58,9 +58,25 @@ def get_user_reviews(db: Session, user_id: int) -> UserRatingSummaryOut:
         select(func.avg(Review.rating), func.count(Review.review_id)).where(Review.reviewee_id == user_id)
     ).one()
 
+    reviewer_ids = {r.reviewer_id for r in reviews}
+    reviewer_names = (
+        {
+            u.user_id: u.name
+            for u in db.scalars(select(User).where(User.user_id.in_(reviewer_ids))).all()
+        }
+        if reviewer_ids
+        else {}
+    )
+
+    review_items = []
+    for r in reviews:
+        item = ReviewOut.model_validate(r)
+        item.reviewer_name = reviewer_names.get(r.reviewer_id)
+        review_items.append(item)
+
     return UserRatingSummaryOut(
         user_id=user_id,
         average_rating=round(float(avg_val), 2) if avg_val is not None else None,
         review_count=int(count_val or 0),
-        reviews=[ReviewOut.model_validate(r) for r in reviews],
+        reviews=review_items,
     )

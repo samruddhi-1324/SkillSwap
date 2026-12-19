@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.communication import Review
-from app.models.enums import ProficiencyLevel, SkillType
+from app.models.enums import ProficiencyLevel, SkillType, UserRole
 from app.models.skill import Skill
 from app.models.user import User, UserSkill
 from app.schemas.skill import TutorProfileOut, UserSkillOut
@@ -22,7 +22,11 @@ def search_tutors(
         select(User)
         .join(UserSkill, UserSkill.user_id == User.user_id)
         .join(Skill, Skill.skill_id == UserSkill.skill_id)
-        .where(UserSkill.skill_type == SkillType.TEACHING, User.user_id != current_user_id)
+        .where(
+            UserSkill.skill_type == SkillType.TEACHING,
+            User.user_id != current_user_id,
+            User.role != UserRole.ADMIN,
+        )
         .options(joinedload(User.skills).joinedload(UserSkill.skill))
         .distinct()
     )

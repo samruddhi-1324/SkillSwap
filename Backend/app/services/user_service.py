@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import NotFoundException
+from app.core.exceptions import NotFoundException, UnauthorizedException
+from app.core.security import verify_password
 from app.models.user import User
 from app.schemas.auth import UserUpdateRequest
 
@@ -23,3 +24,10 @@ def update_user_profile(db: Session, user: User, payload: UserUpdateRequest) -> 
     db.commit()
     db.refresh(user)
     return user
+
+
+def delete_user_account(db: Session, user: User, password: str) -> None:
+    if not verify_password(password, user.password_hash):
+        raise UnauthorizedException("Incorrect password", code="INVALID_PASSWORD")
+    db.delete(user)
+    db.commit()

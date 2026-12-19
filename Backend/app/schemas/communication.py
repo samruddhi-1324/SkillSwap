@@ -34,6 +34,7 @@ class ReviewOut(ORMModel):
     rating: int
     comment: str | None
     created_at: datetime
+    reviewer_name: str | None = None
 
 
 class UserRatingSummaryOut(BaseModel):

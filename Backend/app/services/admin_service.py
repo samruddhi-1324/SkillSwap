@@ -1,14 +1,22 @@
 from decimal import Decimal
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import NotFoundException
+from app.models.badge import UserBadge
+from app.models.communication import Review
 from app.models.enums import PaymentStatus, RequestType, SessionStatus, UserRole
 from app.models.learning import LearningRequest, LearningSession
 from app.models.payment import Payment
 from app.models.skill import Skill
 from app.models.user import User
-from app.schemas.badge_admin import AdminStatsOut, CourseRewardRuleOut, CourseRewardRuleUpdate
+from app.schemas.badge_admin import (
+    AdminAwardedBadgeOut,
+    AdminReviewOut,
+    AdminStatsOut,
+    CourseRewardRuleOut,
+    CourseRewardRuleUpdate,
+)
 
 _course_reward_rules: dict[int, tuple[int, bool]] = {}
 
@@ -101,6 +109,54 @@ def list_all_sessions(db: Session) -> list[LearningSession]:
 
 def list_all_payments(db: Session) -> list[Payment]:
     return list(db.scalars(select(Payment).order_by(Payment.created_at.desc())).all())
+
+
+def list_all_reviews(db: Session) -> list[AdminReviewOut]:
+    reviews = list(db.scalars(select(Review).order_by(Review.created_at.desc())).all())
+    if not reviews:
+        return []
+    user_ids = {r.reviewer_id for r in reviews} | {r.reviewee_id for r in reviews}
+    names = {
+        u.user_id: u.name
+        for u in db.scalars(select(User).where(User.user_id.in_(user_ids))).all()
+    }
+    return [
+        AdminReviewOut(
+            review_id=r.review_id,
+            session_id=r.session_id,
+            reviewer_id=r.reviewer_id,
+            reviewer_name=names.get(r.reviewer_id, f"User #{r.reviewer_id}"),
+            reviewee_id=r.reviewee_id,
+            reviewee_name=names.get(r.reviewee_id, f"User #{r.reviewee_id}"),
+            rating=r.rating,
+            comment=r.comment,
+            created_at=r.created_at,
+        )
+        for r in reviews
+    ]
+
+
+def list_all_user_badges(db: Session) -> list[AdminAwardedBadgeOut]:
+    rows = list(
+        db.scalars(
+            select(UserBadge)
+            .options(joinedload(UserBadge.badge), joinedload(UserBadge.user))
+            .order_by(UserBadge.awarded_at.desc())
+        ).all()
+    )
+    return [
+        AdminAwardedBadgeOut(
+            user_badge_id=ub.user_badge_id,
+            user_id=ub.user_id,
+            user_name=ub.user.name if ub.user else f"User #{ub.user_id}",
+            badge_id=ub.badge_id,
+            badge_name=ub.badge.badge_name if ub.badge else f"Badge #{ub.badge_id}",
+            badge_level=ub.badge.badge_level if ub.badge else None,
+            achieved_proficiency=ub.achieved_proficiency,
+            awarded_at=ub.awarded_at,
+        )
+        for ub in rows
+    ]
 
 
 def list_course_reward_rules(db: Session) -> list[CourseRewardRuleOut]:
