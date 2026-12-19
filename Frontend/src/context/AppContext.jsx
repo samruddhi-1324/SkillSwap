@@ -3,6 +3,7 @@ import {
   INITIAL_ACTIVITY_LOG,
   INITIAL_ADMIN_REPORTS,
   INITIAL_BADGES,
+  INITIAL_COURSE_REWARDS,
   INITIAL_CURRENT_USER,
   INITIAL_PEERS,
   INITIAL_REQUESTS,
@@ -14,7 +15,37 @@ import {
 
 const AppContext = createContext(null);
 
-const STORAGE_KEY = 'skillswap_state_v2';
+const STORAGE_KEY = 'skillswap_state_v3';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+
+const EMPTY_USER_FALLBACK = {
+  id: 'guest',
+  name: 'Guest',
+  email: '',
+  role: 'member',
+  headline: '',
+  location: '',
+  bio: '',
+  experience: '',
+  education: '',
+  learningPreferences: '',
+  interests: [],
+  avatarUrl: '',
+  avatarColor: '#284bc5',
+  rating: 0,
+  reviewCount: 0,
+  sessionsCompleted: 0,
+  hoursLearned: 0,
+  hoursTaught: 0,
+  rewardPoints: 0,
+  status: 'Active',
+  joinedAt: '',
+  verified: false,
+  availability: [],
+  skillsTeach: [],
+  skillsLearn: [],
+};
 
 function loadPersisted(key, fallback) {
   try {
@@ -26,41 +57,34 @@ function loadPersisted(key, fallback) {
 }
 
 export function AppProvider({ children }) {
-  const [users, setUsers] = useState(() =>
-    loadPersisted('users', [INITIAL_CURRENT_USER, ...INITIAL_PEERS])
-  );
+  const [users, setUsers] = useState(() => loadPersisted('users', []));
   const [currentUserId, setCurrentUserId] = useState(() =>
-    loadPersisted('currentUserId', INITIAL_CURRENT_USER.id)
+    loadPersisted('currentUserId', null)
   );
   const [isAdminSession, setIsAdminSession] = useState(() =>
     loadPersisted('isAdminSession', false)
   );
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
-    loadPersisted('isAuthenticated', true)
+    loadPersisted('isAuthenticated', false)
   );
   const [authView, setAuthView] = useState('login');
-  const [pendingEmail, setPendingEmail] = useState(INITIAL_CURRENT_USER.email);
+  const [pendingEmail, setPendingEmail] = useState('');
   const [activePage, setActivePage] = useState(() =>
     loadPersisted('activePage', 'discovery')
   );
   const [profileMode, setProfileMode] = useState('view');
 
-  const [requests, setRequests] = useState(() =>
-    loadPersisted('requests', INITIAL_REQUESTS)
-  );
-  const [threads, setThreads] = useState(() =>
-    loadPersisted('threads', INITIAL_THREADS)
-  );
-  const [sessions, setSessions] = useState(() =>
-    loadPersisted('sessions', INITIAL_SESSIONS)
-  );
-  const [reviews, setReviews] = useState(() =>
-    loadPersisted('reviews', INITIAL_REVIEWS)
-  );
+  const [requests, setRequests] = useState(() => loadPersisted('requests', []));
+  const [threads, setThreads] = useState(() => loadPersisted('threads', []));
+  const [sessions, setSessions] = useState(() => loadPersisted('sessions', []));
+  const [reviews, setReviews] = useState(() => loadPersisted('reviews', []));
   const [badges] = useState(INITIAL_BADGES);
-  const [rewardLedger, setRewardLedger] = useState(INITIAL_REWARD_LEDGER);
-  const [adminReports, setAdminReports] = useState(INITIAL_ADMIN_REPORTS);
-  const [activityLog, setActivityLog] = useState(INITIAL_ACTIVITY_LOG);
+  const [courseRewardRules, setCourseRewardRules] = useState(() =>
+    loadPersisted('courseRewardRules', INITIAL_COURSE_REWARDS)
+  );
+  const [rewardLedger, setRewardLedger] = useState([]);
+  const [adminReports, setAdminReports] = useState([]);
+  const [activityLog, setActivityLog] = useState([]);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
@@ -74,6 +98,10 @@ export function AppProvider({ children }) {
       localStorage.setItem(`${STORAGE_KEY}_threads`, JSON.stringify(threads));
       localStorage.setItem(`${STORAGE_KEY}_sessions`, JSON.stringify(sessions));
       localStorage.setItem(`${STORAGE_KEY}_reviews`, JSON.stringify(reviews));
+      localStorage.setItem(
+        `${STORAGE_KEY}_courseRewardRules`,
+        JSON.stringify(courseRewardRules)
+      );
     } catch {
       // Ignore storage quota errors
     }
@@ -87,16 +115,19 @@ export function AppProvider({ children }) {
     threads,
     sessions,
     reviews,
+    courseRewardRules,
   ]);
 
   const baseUser =
-    users.find((u) => u.id === currentUserId) || users[0] || INITIAL_CURRENT_USER;
+    users.find((u) => u.id === currentUserId) || EMPTY_USER_FALLBACK;
 
   const currentUser = isAdminSession
-    ? { ...baseUser, name: 'Alex Rivera', role: 'admin' }
-    : { ...baseUser, role: 'member' };
+    ? { ...baseUser, role: 'admin' }
+    : { ...baseUser, role: baseUser.role || 'member' };
 
-  const peers = users.filter((u) => u.id !== currentUser.id);
+  const peers = users.filter(
+    (u) => u.id !== currentUser.id && u.role !== 'admin'
+  );
 
   const addToast = useCallback((message, type = 'success') => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -134,71 +165,186 @@ export function AppProvider({ children }) {
   // Auth actions
   const loginUser = (email, asAdmin = false) => {
     const normalized = (email || '').trim().toLowerCase();
-    if (asAdmin) {
-      setIsAdminSession(true);
-      setIsAuthenticated(true);
-      setActivePage('admin');
-      addToast('Signed in as Admin (Alex Rivera)');
-      logActivity('Alex Rivera', 'Signed in to SkillSwap', 'Admin Console', 'Auth');
-      return;
+    const matched = users.find((u) => u.email.toLowerCase() === normalized);
+    if (!matched) {
+      addToast('No account found for this email. Please register first.', 'error');
+      return false;
     }
 
-    const matched = users.find((u) => u.email.toLowerCase() === normalized);
-    if (matched) {
-      setCurrentUserId(matched.id);
-      setIsAdminSession(false);
-      setIsAuthenticated(true);
-      setActivePage('discovery');
-      addToast(`Welcome back, ${matched.name}!`);
-      logActivity(matched.name, 'Signed in to SkillSwap', 'Web App', 'Auth');
-    } else {
+    const useAdmin = asAdmin || matched.role === 'admin';
+    setCurrentUserId(matched.id);
+    setIsAdminSession(useAdmin);
+    setIsAuthenticated(true);
+    setActivePage(useAdmin ? 'admin' : 'discovery');
+    addToast(`Welcome back, ${matched.name}!`);
+    logActivity(matched.name, 'Signed in to SkillSwap', useAdmin ? 'Admin Console' : 'Web App', 'Auth');
+    return true;
+  };
+
+  const sendBackendTwoFa = async ({ email, password, channel, phone }) => {
+    const res = await fetch(`${API_BASE_URL}/auth/2fa/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+        channel: channel.toUpperCase(),
+        phone: phone || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Failed to send 2FA code');
+    }
+    if (data.delivery_mode === 'smtp') {
+      addToast(`Verification code sent to ${data.destination} via email.`, 'info');
+    } else if (data.dev_otp) {
+      addToast(
+        `SMTP not configured in Backend/.env (mock mode). Dev OTP: ${data.dev_otp}`,
+        'info'
+      );
+    }
+    return data;
+  };
+
+  const verifyBackendTwoFa = async ({ email, otp }) => {
+    const res = await fetch(`${API_BASE_URL}/auth/2fa/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        otp: otp.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Invalid 2FA verification code');
+    }
+    localStorage.setItem(`${STORAGE_KEY}_accessToken`, data.access_token);
+    const backendUser = data.user;
+    const normalized = backendUser.email.toLowerCase();
+    const isAdmin = backendUser.role === 'ADMIN';
+
+    setUsers((prev) => {
+      const existing = prev.find((u) => u.email.toLowerCase() === normalized);
+      if (existing) return prev;
+      return [
+        ...prev,
+        {
+          ...EMPTY_USER_FALLBACK,
+          id: String(backendUser.user_id),
+          name: backendUser.name,
+          email: normalized,
+          phone: backendUser.phone || '',
+          role: isAdmin ? 'admin' : 'member',
+          verified: true,
+        },
+      ];
+    });
+    setCurrentUserId(String(backendUser.user_id));
+    setIsAdminSession(isAdmin);
+    setIsAuthenticated(true);
+    setActivePage(isAdmin ? 'admin' : 'discovery');
+    addToast(`Welcome back, ${backendUser.name}!`);
+    return data;
+  };
+
+  const registerUser = async ({ name, email, password = '' }) => {
+    const normalized = email.trim().toLowerCase();
+    if (users.some((u) => u.email.toLowerCase() === normalized)) {
+      addToast('An account with this email already exists.', 'error');
+      return false;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: normalized,
+          password,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        addToast(data?.error?.message || 'Registration failed', 'error');
+        return false;
+      }
+
+      localStorage.setItem(`${STORAGE_KEY}_accessToken`, data.access_token);
       const newUser = {
-        ...INITIAL_CURRENT_USER,
-        id: `u-${Date.now()}`,
-        name: normalized.split('@')[0] || 'New Member',
+        ...EMPTY_USER_FALLBACK,
+        id: String(data.user.user_id),
+        name: data.user.name,
         email: normalized,
+        password,
+        role: 'member',
         headline: 'SkillSwap Member',
-        bio: 'Excited to exchange skills on SkillSwap.',
+        bio: '',
+        joinedAt: new Date().toISOString().slice(0, 10),
+        verified: false,
         skillsTeach: [],
         skillsLearn: [],
       };
       setUsers((prev) => [...prev, newUser]);
       setCurrentUserId(newUser.id);
-      setIsAdminSession(false);
-      setIsAuthenticated(true);
-      setActivePage('discovery');
-      addToast(`Signed in as ${newUser.name}`);
+      setPendingEmail(normalized);
+      setAuthView('verify-email');
+      addToast('Account created! Please verify your email.', 'info');
+      logActivity(name, 'Registered new account', normalized, 'Auth');
+      return true;
+    } catch {
+      addToast('Could not reach Backend API on http://localhost:8000.', 'error');
+      return false;
     }
   };
 
-  const registerUser = ({ name, email }) => {
-    const normalized = email.trim().toLowerCase();
-    const newUser = {
-      ...INITIAL_CURRENT_USER,
-      id: `u-${Date.now()}`,
-      name: name.trim(),
-      email: normalized,
-      headline: 'SkillSwap Member',
-      bio: '',
-      verified: false,
-      skillsTeach: [],
-      skillsLearn: [],
+  const loginAdmin = async ({ email, password }) => {
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error?.message || 'Invalid admin credentials');
+    }
+    if (data.user.role !== 'ADMIN') {
+      throw new Error('Administrator privileges required');
+    }
+    localStorage.setItem(`${STORAGE_KEY}_accessToken`, data.access_token);
+    const adminUser = {
+      ...EMPTY_USER_FALLBACK,
+      id: String(data.user.user_id),
+      name: data.user.name,
+      email: data.user.email.toLowerCase(),
+      role: 'admin',
+      verified: true,
     };
-    setUsers((prev) => [...prev, newUser]);
-    setCurrentUserId(newUser.id);
-    setPendingEmail(normalized);
-    setAuthView('verify-email');
-    addToast('Account created! Please verify your email.', 'info');
-    logActivity(name, 'Registered new account', normalized, 'Auth');
+    setUsers((prev) => {
+      const exists = prev.some((u) => u.email.toLowerCase() === adminUser.email);
+      return exists ? prev : [...prev, adminUser];
+    });
+    setCurrentUserId(adminUser.id);
+    setIsAdminSession(true);
+    setIsAuthenticated(true);
+    setActivePage('admin');
+    addToast(`Signed in to Admin Console as ${adminUser.name}`);
+    return data;
   };
 
   const completeVerification = () => {
+    const isAdmin = currentUser.role === 'admin';
     updateCurrentUserRecord((u) => ({ ...u, verified: true }));
-    setIsAdminSession(false);
+    setIsAdminSession(isAdmin);
     setIsAuthenticated(true);
-    setProfileMode('create');
-    setActivePage('profile');
-    addToast('Email verified! Complete your profile to get matched.');
+    setProfileMode(isAdmin ? 'view' : 'create');
+    setActivePage(isAdmin ? 'admin' : 'profile');
+    addToast('Email verified! Welcome to SkillSwap.');
   };
 
   const logoutUser = (targetView = 'login') => {
@@ -467,6 +613,16 @@ export function AppProvider({ children }) {
   };
 
   const markSessionCompleted = (sessionId) => {
+    const targetSession = sessions.find((s) => s.id === sessionId);
+    const matchedRule = targetSession
+      ? courseRewardRules.find(
+          (r) =>
+            r.active &&
+            r.courseName.toLowerCase() === targetSession.skill.toLowerCase()
+        )
+      : null;
+    const earnedPoints = matchedRule ? Number(matchedRule.rewardPoints) : 100;
+
     setSessions((prev) =>
       prev.map((s) =>
         s.id === sessionId
@@ -482,19 +638,21 @@ export function AppProvider({ children }) {
     updateCurrentUserRecord((u) => ({
       ...u,
       sessionsCompleted: u.sessionsCompleted + 1,
-      rewardPoints: u.rewardPoints + 100,
+      rewardPoints: u.rewardPoints + earnedPoints,
     }));
     setRewardLedger((prev) => [
       {
         id: `rw-${Date.now()}`,
-        title: 'Session completion bonus',
-        points: 100,
+        title: targetSession
+          ? `Course completed: ${targetSession.skill}`
+          : 'Session completion bonus',
+        points: earnedPoints,
         type: 'earned',
-        date: '2026-12-11',
+        date: '2026-12-19',
       },
       ...prev,
     ]);
-    addToast('Session completed! +100 reward points earned.');
+    addToast(`Session completed! +${earnedPoints} reward points earned.`);
   };
 
   const submitSessionReview = (sessionId, { rating, comment, tags }) => {
@@ -597,6 +755,43 @@ export function AppProvider({ children }) {
     addToast('Review visibility updated.');
   };
 
+  const updateCourseRewardRule = (courseName, category, rewardPoints, active = true) => {
+    const cleanName = courseName.trim();
+    const pts = Math.max(0, Number(rewardPoints) || 0);
+    setCourseRewardRules((prev) => {
+      const exists = prev.some(
+        (r) => r.courseName.toLowerCase() === cleanName.toLowerCase()
+      );
+      if (exists) {
+        return prev.map((r) =>
+          r.courseName.toLowerCase() === cleanName.toLowerCase()
+            ? { ...r, category, rewardPoints: pts, active }
+            : r
+        );
+      }
+      return [
+        {
+          id: `cr-${Date.now()}`,
+          courseName: cleanName,
+          category,
+          rewardPoints: pts,
+          active,
+        },
+        ...prev,
+      ];
+    });
+    addToast(`Reward rule saved: ${cleanName} = ${pts} pts.`);
+    logActivity('Admin', `Set ${pts} reward pts for ${cleanName}`, cleanName, 'Rewards');
+  };
+
+  const adminUpdateRequestStatus = (requestId, status) => {
+    setRequests((prev) =>
+      prev.map((r) => (r.id === requestId ? { ...r, status } : r))
+    );
+    addToast(`Request ${requestId} marked as ${status}.`);
+    logActivity('Admin', `Updated request to ${status}`, requestId, 'Moderation');
+  };
+
   const value = {
     isAuthenticated,
     authView,
@@ -614,6 +809,7 @@ export function AppProvider({ children }) {
     sessions,
     reviews,
     badges,
+    courseRewardRules,
     rewardLedger,
     adminReports,
     activityLog,
@@ -621,6 +817,9 @@ export function AppProvider({ children }) {
     addToast,
     dismissToast,
     loginUser,
+    loginAdmin,
+    sendBackendTwoFa,
+    verifyBackendTwoFa,
     registerUser,
     completeVerification,
     logoutUser,
@@ -643,6 +842,8 @@ export function AppProvider({ children }) {
     updateSkillModeration,
     resolveReport,
     toggleReviewVisibility,
+    updateCourseRewardRule,
+    adminUpdateRequestStatus,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

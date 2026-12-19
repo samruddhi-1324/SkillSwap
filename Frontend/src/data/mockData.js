@@ -9,6 +9,28 @@ export const SKILL_CATEGORIES = [
   'Business & Marketing',
 ];
 
+export const SKILL_SUBCATEGORIES_BY_CATEGORY = {
+  'Design & UI/UX': ['Figma', 'Graphic Designing', 'UX Research', 'Prototyping', 'UI Systems'],
+  'Photography & Video': ['Photography', 'Video Editing', 'Portrait Lighting', 'Color Grading'],
+  Languages: ['Spanish', 'French', 'Japanese', 'Public Speaking'],
+  'Crafts & Ceramics': ['Ceramics', 'Pottery', 'Woodworking', 'Sketching'],
+  'Software Engineering': ['Python', 'Java', 'Web Development', 'React', 'SQL & Databases'],
+  'Data & Analytics': ['Data Analysis', 'Excel & BI', 'Machine Learning', 'SQL Analytics'],
+  'Music & Audio': ['Guitar', 'Piano', 'Music Production', 'Audio Mixing'],
+  'Business & Marketing': ['Product Strategy', 'Digital Marketing', 'SEO', 'Copywriting'],
+};
+
+export const INITIAL_COURSE_REWARDS = [
+  { id: 'cr-1', courseName: 'Python', category: 'Software Engineering', rewardPoints: 75, active: true },
+  { id: 'cr-2', courseName: 'Java', category: 'Software Engineering', rewardPoints: 75, active: true },
+  { id: 'cr-3', courseName: 'Web Development', category: 'Software Engineering', rewardPoints: 80, active: true },
+  { id: 'cr-4', courseName: 'Figma', category: 'Design & UI/UX', rewardPoints: 60, active: true },
+  { id: 'cr-5', courseName: 'Graphic Designing', category: 'Design & UI/UX', rewardPoints: 65, active: true },
+  { id: 'cr-6', courseName: 'Photography', category: 'Photography & Video', rewardPoints: 50, active: true },
+  { id: 'cr-7', courseName: 'Spanish', category: 'Languages', rewardPoints: 50, active: true },
+  { id: 'cr-8', courseName: 'Ceramics', category: 'Crafts & Ceramics', rewardPoints: 45, active: true },
+];
+
 export const WEEKLY_SLOTS = [
   'Mon 09:00 AM',
   'Mon 06:00 PM',

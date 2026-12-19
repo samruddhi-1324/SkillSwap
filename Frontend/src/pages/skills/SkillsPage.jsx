@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { SKILL_CATEGORIES } from '../../data/mockData';
+import {
+  SKILL_CATEGORIES,
+  SKILL_SUBCATEGORIES_BY_CATEGORY,
+} from '../../data/mockData';
 import { Modal } from '../../components/common/Modal';
 import {
   BookOpenIcon,
@@ -18,20 +21,28 @@ export function SkillsPage() {
   const [editingSkill, setEditingSkill] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
+  const defaultCategory = SKILL_CATEGORIES[0];
+  const defaultSubcategories = SKILL_SUBCATEGORIES_BY_CATEGORY[defaultCategory] || [];
+
   const [form, setForm] = useState({
-    name: '',
-    category: SKILL_CATEGORIES[0],
+    name: defaultSubcategories[0] || '',
+    category: defaultCategory,
     level: 'Intermediate',
     mode: 'teach',
     description: '',
   });
   const [errors, setErrors] = useState({});
 
+  const availableSubcategories =
+    SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
+
   const openAddModal = (mode) => {
     setEditingSkill(null);
+    const cat = SKILL_CATEGORIES[0];
+    const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[cat] || [];
     setForm({
-      name: '',
-      category: SKILL_CATEGORIES[0],
+      name: subs[0] || '',
+      category: cat,
       level: mode === 'teach' ? 'Intermediate' : 'Beginner',
       mode,
       description: '',
@@ -42,9 +53,14 @@ export function SkillsPage() {
 
   const openEditModal = (skill) => {
     setEditingSkill(skill);
+    const validCat = SKILL_CATEGORIES.includes(skill.category)
+      ? skill.category
+      : SKILL_CATEGORIES[0];
+    const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[validCat] || [];
+    const validName = subs.includes(skill.name) ? skill.name : subs[0] || '';
     setForm({
-      name: skill.name,
-      category: skill.category,
+      name: validName,
+      category: validCat,
       level: skill.level,
       mode: skill.mode,
       description: skill.description,
@@ -53,10 +69,24 @@ export function SkillsPage() {
     setModalOpen(true);
   };
 
+  const handleCategoryChange = (nextCategory) => {
+    const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[nextCategory] || [];
+    setForm((prev) => ({
+      ...prev,
+      category: nextCategory,
+      name: subs[0] || '',
+    }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const errs = {};
-    if (!form.name.trim()) errs.name = 'Skill name is required.';
+    const validSubs = SKILL_SUBCATEGORIES_BY_CATEGORY[form.category] || [];
+    if (!form.name.trim()) {
+      errs.name = 'Subcategory / skill is required.';
+    } else if (!validSubs.includes(form.name.trim())) {
+      errs.name = `${form.name} is not a valid subcategory under ${form.category}.`;
+    }
     if (!form.description.trim()) errs.description = 'Short description is required.';
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -274,25 +304,13 @@ export function SkillsPage() {
             </div>
           )}
 
-          <div className="form-group">
-            <label className="form-label">Skill name</label>
-            <input
-              type="text"
-              className={`form-input ${errors.name ? 'error' : ''}`}
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Photography"
-            />
-            {errors.name && <span className="form-error">{errors.name}</span>}
-          </div>
-
           <div className="grid-2" style={{ gap: 12 }}>
             <div className="form-group">
               <label className="form-label">Category</label>
               <select
                 className="form-select"
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                onChange={(e) => handleCategoryChange(e.target.value)}
               >
                 {SKILL_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -303,19 +321,35 @@ export function SkillsPage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Proficiency level</label>
+              <label className="form-label">Subcategory / Skill</label>
               <select
-                className="form-select"
-                value={form.level}
-                onChange={(e) => setForm({ ...form, level: e.target.value })}
+                className={`form-select ${errors.name ? 'error' : ''}`}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
               >
-                {LEVELS.map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    {lvl}
+                {availableSubcategories.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
                   </option>
                 ))}
               </select>
+              {errors.name && <span className="form-error">{errors.name}</span>}
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Proficiency level</label>
+            <select
+              className="form-select"
+              value={form.level}
+              onChange={(e) => setForm({ ...form, level: e.target.value })}
+            >
+              {LEVELS.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {lvl}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="form-group" style={{ marginBottom: 0 }}>

@@ -4,6 +4,7 @@ import { Avatar } from '../../components/common/Avatar';
 import { StarRating } from '../../components/common/StarRating';
 import {
   AlertCircleIcon,
+  AwardIcon,
   BookOpenIcon,
   CalendarIcon,
   ClockIcon,
@@ -12,11 +13,16 @@ import {
   StarIcon,
   UsersIcon,
 } from '../../components/common/Icons';
+import {
+  SKILL_CATEGORIES,
+  SKILL_SUBCATEGORIES_BY_CATEGORY,
+} from '../../data/mockData';
 
 const ADMIN_NAV = [
   { id: 'overview', label: 'Overview', icon: ShieldIcon },
   { id: 'users', label: 'Users', icon: UsersIcon },
   { id: 'skills', label: 'Skills', icon: BookOpenIcon },
+  { id: 'rewards', label: 'Course rewards', icon: AwardIcon },
   { id: 'requests', label: 'Learning requests', icon: CalendarIcon },
   { id: 'reports', label: 'Reports', icon: AlertCircleIcon },
   { id: 'reviews', label: 'Reviews', icon: StarIcon },
@@ -31,16 +37,25 @@ export function AdminPage() {
     reviews,
     adminReports,
     activityLog,
+    courseRewardRules,
     toggleUserStatus,
     updateSkillModeration,
     resolveReport,
     toggleReviewVisibility,
+    updateCourseRewardRule,
+    adminUpdateRequestStatus,
   } = useApp();
 
   const [tab, setTab] = useState('overview');
   const [userSearch, setUserSearch] = useState('');
   const [requestStatusFilter, setRequestStatusFilter] = useState('All');
   const [logCategoryFilter, setLogCategoryFilter] = useState('All');
+  const [rewardDrafts, setRewardDrafts] = useState({});
+  const [newRewardCategory, setNewRewardCategory] = useState(SKILL_CATEGORIES[0]);
+  const [newRewardCourse, setNewRewardCourse] = useState(
+    (SKILL_SUBCATEGORIES_BY_CATEGORY[SKILL_CATEGORIES[0]] || [])[0] || ''
+  );
+  const [newRewardPoints, setNewRewardPoints] = useState(60);
 
   const allUsers = useMemo(() => [currentUser, ...peers], [currentUser, peers]);
 
@@ -469,6 +484,178 @@ export function AdminPage() {
           </div>
         )}
 
+        {tab === 'rewards' && (
+          <div className="stack-lg">
+            <div className="card">
+              <div className="card-header">
+                <div>
+                  <h2 className="card-title">Assign Course Reward Points</h2>
+                  <p className="card-subtitle">
+                    Configure how many reward points learners and teachers earn when completing a course session.
+                  </p>
+                </div>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newRewardCourse) return;
+                  updateCourseRewardRule(newRewardCourse, newRewardCategory, newRewardPoints, true);
+                }}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr 140px auto',
+                  gap: 12,
+                  alignItems: 'end',
+                  marginBottom: 20,
+                  paddingBottom: 18,
+                  borderBottom: '1px solid var(--border-subtle)',
+                }}
+              >
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Category</label>
+                  <select
+                    className="form-select"
+                    value={newRewardCategory}
+                    onChange={(e) => {
+                      const cat = e.target.value;
+                      const subs = SKILL_SUBCATEGORIES_BY_CATEGORY[cat] || [];
+                      setNewRewardCategory(cat);
+                      setNewRewardCourse(subs[0] || '');
+                    }}
+                  >
+                    {SKILL_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Course / Subcategory</label>
+                  <select
+                    className="form-select"
+                    value={newRewardCourse}
+                    onChange={(e) => setNewRewardCourse(e.target.value)}
+                  >
+                    {(SKILL_SUBCATEGORIES_BY_CATEGORY[newRewardCategory] || []).map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label className="form-label">Reward points</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={1000}
+                    className="form-input"
+                    value={newRewardPoints}
+                    onChange={(e) => setNewRewardPoints(Number(e.target.value))}
+                  />
+                </div>
+
+                <button type="submit" className="btn btn-primary">
+                  Save rule
+                </button>
+              </form>
+
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Course / Skill</th>
+                      <th>Category</th>
+                      <th>Reward points</th>
+                      <th>Status</th>
+                      <th>Update</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {courseRewardRules.map((rule) => {
+                      const draftPts =
+                        rewardDrafts[rule.id] !== undefined
+                          ? rewardDrafts[rule.id]
+                          : rule.rewardPoints;
+                      return (
+                        <tr key={rule.id}>
+                          <td>
+                            <strong style={{ color: 'var(--text-primary)' }}>
+                              {rule.courseName}
+                            </strong>
+                          </td>
+                          <td>{rule.category}</td>
+                          <td>
+                            <input
+                              type="number"
+                              min={0}
+                              max={1000}
+                              className="form-input"
+                              style={{ width: 110 }}
+                              value={draftPts}
+                              onChange={(e) =>
+                                setRewardDrafts((prev) => ({
+                                  ...prev,
+                                  [rule.id]: e.target.value,
+                                }))
+                              }
+                            />
+                          </td>
+                          <td>
+                            <span
+                              className={`badge ${
+                                rule.active ? 'badge-green' : 'badge-amber'
+                              }`}
+                            >
+                              {rule.active ? 'Active' : 'Paused'}
+                            </span>
+                          </td>
+                          <td>
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() =>
+                                  updateCourseRewardRule(
+                                    rule.courseName,
+                                    rule.category,
+                                    draftPts,
+                                    rule.active
+                                  )
+                                }
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() =>
+                                  updateCourseRewardRule(
+                                    rule.courseName,
+                                    rule.category,
+                                    draftPts,
+                                    !rule.active
+                                  )
+                                }
+                              >
+                                {rule.active ? 'Pause' : 'Activate'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
         {tab === 'requests' && (
           <div className="card">
             <div className="card-header">
@@ -500,6 +687,7 @@ export function AdminPage() {
                     <th>Tutor proposal</th>
                     <th>Slot</th>
                     <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -532,6 +720,24 @@ export function AdminPage() {
                         >
                           {req.status}
                         </span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => adminUpdateRequestStatus(req.id, 'Accepted')}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() => adminUpdateRequestStatus(req.id, 'Rejected')}
+                          >
+                            Reject
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
