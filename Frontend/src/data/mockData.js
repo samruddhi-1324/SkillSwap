@@ -9,6 +9,7 @@ export const SKILL_CATEGORIES = [
   'Business & Marketing',
 ];
 
+<<<<<<< HEAD
 export const SKILL_SUBCATEGORIES_BY_CATEGORY = {
   'Design & UI/UX': ['Figma', 'Graphic Designing', 'UX Research', 'Prototyping', 'UI Systems'],
   'Photography & Video': ['Photography', 'Video Editing', 'Portrait Lighting', 'Color Grading'],
@@ -31,6 +32,8 @@ export const INITIAL_COURSE_REWARDS = [
   { id: 'cr-8', courseName: 'Ceramics', category: 'Crafts & Ceramics', rewardPoints: 45, active: true },
 ];
 
+=======
+>>>>>>> origin/master
 export const WEEKLY_SLOTS = [
   'Mon 09:00 AM',
   'Mon 06:00 PM',

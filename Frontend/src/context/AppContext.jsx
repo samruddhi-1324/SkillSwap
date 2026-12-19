@@ -3,7 +3,10 @@ import {
   INITIAL_ACTIVITY_LOG,
   INITIAL_ADMIN_REPORTS,
   INITIAL_BADGES,
+<<<<<<< HEAD
   INITIAL_COURSE_REWARDS,
+=======
+>>>>>>> origin/master
   INITIAL_CURRENT_USER,
   INITIAL_PEERS,
   INITIAL_REQUESTS,
@@ -15,6 +18,7 @@ import {
 
 const AppContext = createContext(null);
 
+<<<<<<< HEAD
 const STORAGE_KEY = 'skillswap_state_v3';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
@@ -46,6 +50,9 @@ const EMPTY_USER_FALLBACK = {
   skillsTeach: [],
   skillsLearn: [],
 };
+=======
+const STORAGE_KEY = 'skillswap_state_v2';
+>>>>>>> origin/master
 
 function loadPersisted(key, fallback) {
   try {
@@ -57,23 +64,39 @@ function loadPersisted(key, fallback) {
 }
 
 export function AppProvider({ children }) {
+<<<<<<< HEAD
   const [users, setUsers] = useState(() => loadPersisted('users', []));
   const [currentUserId, setCurrentUserId] = useState(() =>
     loadPersisted('currentUserId', null)
+=======
+  const [users, setUsers] = useState(() =>
+    loadPersisted('users', [INITIAL_CURRENT_USER, ...INITIAL_PEERS])
+  );
+  const [currentUserId, setCurrentUserId] = useState(() =>
+    loadPersisted('currentUserId', INITIAL_CURRENT_USER.id)
+>>>>>>> origin/master
   );
   const [isAdminSession, setIsAdminSession] = useState(() =>
     loadPersisted('isAdminSession', false)
   );
   const [isAuthenticated, setIsAuthenticated] = useState(() =>
+<<<<<<< HEAD
     loadPersisted('isAuthenticated', false)
   );
   const [authView, setAuthView] = useState('login');
   const [pendingEmail, setPendingEmail] = useState('');
+=======
+    loadPersisted('isAuthenticated', true)
+  );
+  const [authView, setAuthView] = useState('login');
+  const [pendingEmail, setPendingEmail] = useState(INITIAL_CURRENT_USER.email);
+>>>>>>> origin/master
   const [activePage, setActivePage] = useState(() =>
     loadPersisted('activePage', 'discovery')
   );
   const [profileMode, setProfileMode] = useState('view');
 
+<<<<<<< HEAD
   const [requests, setRequests] = useState(() => loadPersisted('requests', []));
   const [threads, setThreads] = useState(() => loadPersisted('threads', []));
   const [sessions, setSessions] = useState(() => loadPersisted('sessions', []));
@@ -85,6 +108,24 @@ export function AppProvider({ children }) {
   const [rewardLedger, setRewardLedger] = useState([]);
   const [adminReports, setAdminReports] = useState([]);
   const [activityLog, setActivityLog] = useState([]);
+=======
+  const [requests, setRequests] = useState(() =>
+    loadPersisted('requests', INITIAL_REQUESTS)
+  );
+  const [threads, setThreads] = useState(() =>
+    loadPersisted('threads', INITIAL_THREADS)
+  );
+  const [sessions, setSessions] = useState(() =>
+    loadPersisted('sessions', INITIAL_SESSIONS)
+  );
+  const [reviews, setReviews] = useState(() =>
+    loadPersisted('reviews', INITIAL_REVIEWS)
+  );
+  const [badges] = useState(INITIAL_BADGES);
+  const [rewardLedger, setRewardLedger] = useState(INITIAL_REWARD_LEDGER);
+  const [adminReports, setAdminReports] = useState(INITIAL_ADMIN_REPORTS);
+  const [activityLog, setActivityLog] = useState(INITIAL_ACTIVITY_LOG);
+>>>>>>> origin/master
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
@@ -98,10 +139,13 @@ export function AppProvider({ children }) {
       localStorage.setItem(`${STORAGE_KEY}_threads`, JSON.stringify(threads));
       localStorage.setItem(`${STORAGE_KEY}_sessions`, JSON.stringify(sessions));
       localStorage.setItem(`${STORAGE_KEY}_reviews`, JSON.stringify(reviews));
+<<<<<<< HEAD
       localStorage.setItem(
         `${STORAGE_KEY}_courseRewardRules`,
         JSON.stringify(courseRewardRules)
       );
+=======
+>>>>>>> origin/master
     } catch {
       // Ignore storage quota errors
     }
@@ -115,6 +159,7 @@ export function AppProvider({ children }) {
     threads,
     sessions,
     reviews,
+<<<<<<< HEAD
     courseRewardRules,
   ]);
 
@@ -128,6 +173,18 @@ export function AppProvider({ children }) {
   const peers = users.filter(
     (u) => u.id !== currentUser.id && u.role !== 'admin'
   );
+=======
+  ]);
+
+  const baseUser =
+    users.find((u) => u.id === currentUserId) || users[0] || INITIAL_CURRENT_USER;
+
+  const currentUser = isAdminSession
+    ? { ...baseUser, name: 'Alex Rivera', role: 'admin' }
+    : { ...baseUser, role: 'member' };
+
+  const peers = users.filter((u) => u.id !== currentUser.id);
+>>>>>>> origin/master
 
   const addToast = useCallback((message, type = 'success') => {
     const id = `t-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -165,6 +222,7 @@ export function AppProvider({ children }) {
   // Auth actions
   const loginUser = (email, asAdmin = false) => {
     const normalized = (email || '').trim().toLowerCase();
+<<<<<<< HEAD
     const matched = users.find((u) => u.email.toLowerCase() === normalized);
     if (!matched) {
       addToast('No account found for this email. Please register first.', 'error');
@@ -284,11 +342,39 @@ export function AppProvider({ children }) {
         bio: '',
         joinedAt: new Date().toISOString().slice(0, 10),
         verified: false,
+=======
+    if (asAdmin) {
+      setIsAdminSession(true);
+      setIsAuthenticated(true);
+      setActivePage('admin');
+      addToast('Signed in as Admin (Alex Rivera)');
+      logActivity('Alex Rivera', 'Signed in to SkillSwap', 'Admin Console', 'Auth');
+      return;
+    }
+
+    const matched = users.find((u) => u.email.toLowerCase() === normalized);
+    if (matched) {
+      setCurrentUserId(matched.id);
+      setIsAdminSession(false);
+      setIsAuthenticated(true);
+      setActivePage('discovery');
+      addToast(`Welcome back, ${matched.name}!`);
+      logActivity(matched.name, 'Signed in to SkillSwap', 'Web App', 'Auth');
+    } else {
+      const newUser = {
+        ...INITIAL_CURRENT_USER,
+        id: `u-${Date.now()}`,
+        name: normalized.split('@')[0] || 'New Member',
+        email: normalized,
+        headline: 'SkillSwap Member',
+        bio: 'Excited to exchange skills on SkillSwap.',
+>>>>>>> origin/master
         skillsTeach: [],
         skillsLearn: [],
       };
       setUsers((prev) => [...prev, newUser]);
       setCurrentUserId(newUser.id);
+<<<<<<< HEAD
       setPendingEmail(normalized);
       setAuthView('verify-email');
       addToast('Account created! Please verify your email.', 'info');
@@ -345,6 +431,43 @@ export function AppProvider({ children }) {
     setProfileMode(isAdmin ? 'view' : 'create');
     setActivePage(isAdmin ? 'admin' : 'profile');
     addToast('Email verified! Welcome to SkillSwap.');
+=======
+      setIsAdminSession(false);
+      setIsAuthenticated(true);
+      setActivePage('discovery');
+      addToast(`Signed in as ${newUser.name}`);
+    }
+  };
+
+  const registerUser = ({ name, email }) => {
+    const normalized = email.trim().toLowerCase();
+    const newUser = {
+      ...INITIAL_CURRENT_USER,
+      id: `u-${Date.now()}`,
+      name: name.trim(),
+      email: normalized,
+      headline: 'SkillSwap Member',
+      bio: '',
+      verified: false,
+      skillsTeach: [],
+      skillsLearn: [],
+    };
+    setUsers((prev) => [...prev, newUser]);
+    setCurrentUserId(newUser.id);
+    setPendingEmail(normalized);
+    setAuthView('verify-email');
+    addToast('Account created! Please verify your email.', 'info');
+    logActivity(name, 'Registered new account', normalized, 'Auth');
+  };
+
+  const completeVerification = () => {
+    updateCurrentUserRecord((u) => ({ ...u, verified: true }));
+    setIsAdminSession(false);
+    setIsAuthenticated(true);
+    setProfileMode('create');
+    setActivePage('profile');
+    addToast('Email verified! Complete your profile to get matched.');
+>>>>>>> origin/master
   };
 
   const logoutUser = (targetView = 'login') => {
@@ -613,6 +736,7 @@ export function AppProvider({ children }) {
   };
 
   const markSessionCompleted = (sessionId) => {
+<<<<<<< HEAD
     const targetSession = sessions.find((s) => s.id === sessionId);
     const matchedRule = targetSession
       ? courseRewardRules.find(
@@ -623,6 +747,8 @@ export function AppProvider({ children }) {
       : null;
     const earnedPoints = matchedRule ? Number(matchedRule.rewardPoints) : 100;
 
+=======
+>>>>>>> origin/master
     setSessions((prev) =>
       prev.map((s) =>
         s.id === sessionId
@@ -638,11 +764,16 @@ export function AppProvider({ children }) {
     updateCurrentUserRecord((u) => ({
       ...u,
       sessionsCompleted: u.sessionsCompleted + 1,
+<<<<<<< HEAD
       rewardPoints: u.rewardPoints + earnedPoints,
+=======
+      rewardPoints: u.rewardPoints + 100,
+>>>>>>> origin/master
     }));
     setRewardLedger((prev) => [
       {
         id: `rw-${Date.now()}`,
+<<<<<<< HEAD
         title: targetSession
           ? `Course completed: ${targetSession.skill}`
           : 'Session completion bonus',
@@ -653,6 +784,16 @@ export function AppProvider({ children }) {
       ...prev,
     ]);
     addToast(`Session completed! +${earnedPoints} reward points earned.`);
+=======
+        title: 'Session completion bonus',
+        points: 100,
+        type: 'earned',
+        date: '2026-12-11',
+      },
+      ...prev,
+    ]);
+    addToast('Session completed! +100 reward points earned.');
+>>>>>>> origin/master
   };
 
   const submitSessionReview = (sessionId, { rating, comment, tags }) => {
@@ -755,6 +896,7 @@ export function AppProvider({ children }) {
     addToast('Review visibility updated.');
   };
 
+<<<<<<< HEAD
   const updateCourseRewardRule = (courseName, category, rewardPoints, active = true) => {
     const cleanName = courseName.trim();
     const pts = Math.max(0, Number(rewardPoints) || 0);
@@ -792,6 +934,8 @@ export function AppProvider({ children }) {
     logActivity('Admin', `Updated request to ${status}`, requestId, 'Moderation');
   };
 
+=======
+>>>>>>> origin/master
   const value = {
     isAuthenticated,
     authView,
@@ -809,7 +953,10 @@ export function AppProvider({ children }) {
     sessions,
     reviews,
     badges,
+<<<<<<< HEAD
     courseRewardRules,
+=======
+>>>>>>> origin/master
     rewardLedger,
     adminReports,
     activityLog,
@@ -817,9 +964,12 @@ export function AppProvider({ children }) {
     addToast,
     dismissToast,
     loginUser,
+<<<<<<< HEAD
     loginAdmin,
     sendBackendTwoFa,
     verifyBackendTwoFa,
+=======
+>>>>>>> origin/master
     registerUser,
     completeVerification,
     logoutUser,
@@ -842,8 +992,11 @@ export function AppProvider({ children }) {
     updateSkillModeration,
     resolveReport,
     toggleReviewVisibility,
+<<<<<<< HEAD
     updateCourseRewardRule,
     adminUpdateRequestStatus,
+=======
+>>>>>>> origin/master
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
