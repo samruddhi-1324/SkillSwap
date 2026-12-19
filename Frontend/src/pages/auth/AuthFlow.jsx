@@ -12,16 +12,25 @@ export function AuthFlow() {
     authView,
     setAuthView,
     pendingEmail,
+<<<<<<< HEAD
     users,
     sendBackendTwoFa,
     verifyBackendTwoFa,
+=======
+    loginUser,
+>>>>>>> origin/master
     registerUser,
     completeVerification,
     addToast,
   } = useApp();
 
+<<<<<<< HEAD
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+=======
+  const [loginEmail, setLoginEmail] = useState('maya.chen@example.com');
+  const [loginPassword, setLoginPassword] = useState('password1234');
+>>>>>>> origin/master
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [loginErrors, setLoginErrors] = useState({});
@@ -47,6 +56,7 @@ export function AuthFlow() {
   const [resetErrors, setResetErrors] = useState({});
   const [resetSuccess, setResetSuccess] = useState(false);
 
+<<<<<<< HEAD
   const [pendingLogin, setPendingLogin] = useState(null);
   const [twoFaOtpInput, setTwoFaOtpInput] = useState('');
   const [twoFaError, setTwoFaError] = useState('');
@@ -69,16 +79,31 @@ export function AuthFlow() {
     e.preventDefault();
     const errs = {};
     const normalizedEmail = loginEmail.trim().toLowerCase();
+=======
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    const errs = {};
+    const normalizedEmail = loginEmail.trim().toLowerCase();
+    const isAdminEmail =
+      normalizedEmail === 'admin@skillswap.io' ||
+      normalizedEmail === 'alex.rivera@skillswap.io';
+>>>>>>> origin/master
 
     if (!normalizedEmail || !normalizedEmail.includes('@')) {
       errs.email = 'Please enter a valid email address.';
     }
     if (!loginPassword || loginPassword.length < 6) {
       errs.password = 'Password must be at least 6 characters.';
+<<<<<<< HEAD
+=======
+    } else if (isAdminEmail && loginPassword !== 'Admin@123') {
+      errs.password = 'Invalid admin credentials.';
+>>>>>>> origin/master
     }
 
     setLoginErrors(errs);
     if (Object.keys(errs).length === 0) {
+<<<<<<< HEAD
       const matchedUser = users.find((u) => u.email.toLowerCase() === normalizedEmail);
       const ok = await issueTwoFaCode(normalizedEmail, loginPassword);
       if (ok) {
@@ -109,6 +134,13 @@ export function AuthFlow() {
   };
 
   const handleRegisterSubmit = async (e) => {
+=======
+      loginUser(loginEmail.trim(), isAdminEmail);
+    }
+  };
+
+  const handleRegisterSubmit = (e) => {
+>>>>>>> origin/master
     e.preventDefault();
     const errs = {};
     if (!regName.trim()) errs.name = 'Full name is required.';
@@ -127,11 +159,15 @@ export function AuthFlow() {
     setRegErrors(errs);
     if (Object.keys(errs).length === 0) {
       setVerifiedDone(false);
+<<<<<<< HEAD
       await registerUser({
         name: regName.trim(),
         email: regEmail.trim(),
         password: regPassword,
       });
+=======
+      registerUser({ name: regName.trim(), email: regEmail.trim() });
+>>>>>>> origin/master
     }
   };
 
@@ -245,7 +281,11 @@ export function AuthFlow() {
                   Log in to SkillSwap
                 </h1>
                 <p style={{ margin: '0 0 18px', color: 'var(--text-muted)', fontSize: 15 }}>
+<<<<<<< HEAD
                   Sign in with your registered email address.
+=======
+                  Pick up where you left off.
+>>>>>>> origin/master
                 </p>
 
                 <div className="form-group">
@@ -357,6 +397,7 @@ export function AuthFlow() {
               </form>
             )}
 
+<<<<<<< HEAD
             {authView === '2fa' && pendingLogin && (
               <form onSubmit={handleVerifyTwoFa} noValidate>
                 <button
@@ -419,6 +460,8 @@ export function AuthFlow() {
               </form>
             )}
 
+=======
+>>>>>>> origin/master
             {authView === 'register' && (
               <form onSubmit={handleRegisterSubmit} noValidate>
                 <h1
@@ -454,7 +497,11 @@ export function AuthFlow() {
                     className={`form-input ${regErrors.email ? 'error' : ''}`}
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
+<<<<<<< HEAD
                     placeholder="you@example.com"
+=======
+                    placeholder="maya.chen@example.com"
+>>>>>>> origin/master
                   />
                   {regErrors.email && (
                     <span className="form-error">{regErrors.email}</span>

@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
+=======
+>>>>>>> origin/master
 import { AppProvider, useApp } from './context/AppContext';
 import { Topbar } from './components/layout/Topbar';
 import { ToastContainer } from './components/common/Toast';
@@ -10,6 +13,7 @@ import { SkillsPage } from './pages/skills/SkillsPage';
 import { ProgressPage } from './pages/progress/ProgressPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
 import { AdminPage } from './pages/admin/AdminPage';
+<<<<<<< HEAD
 import { AdminLogin } from './pages/admin/AdminLogin';
 
 function isAdminPath() {
@@ -45,6 +49,11 @@ function SkillSwapShell() {
       </div>
     );
   }
+=======
+
+function SkillSwapShell() {
+  const { isAuthenticated, activePage, currentUser, toasts, dismissToast } = useApp();
+>>>>>>> origin/master
 
   if (!isAuthenticated) {
     return (
@@ -55,6 +64,19 @@ function SkillSwapShell() {
     );
   }
 
+<<<<<<< HEAD
+=======
+  if (activePage === 'admin' && currentUser.role === 'admin') {
+    return (
+      <div className="admin-shell">
+        <Topbar />
+        <AdminPage />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </div>
+    );
+  }
+
+>>>>>>> origin/master
   const renderPage = () => {
     switch (activePage) {
       case 'discovery':

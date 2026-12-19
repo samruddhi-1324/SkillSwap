@@ -4,7 +4,10 @@ import { Avatar } from '../../components/common/Avatar';
 import { StarRating } from '../../components/common/StarRating';
 import {
   AlertCircleIcon,
+<<<<<<< HEAD
   AwardIcon,
+=======
+>>>>>>> origin/master
   BookOpenIcon,
   CalendarIcon,
   ClockIcon,
@@ -13,16 +16,22 @@ import {
   StarIcon,
   UsersIcon,
 } from '../../components/common/Icons';
+<<<<<<< HEAD
 import {
   SKILL_CATEGORIES,
   SKILL_SUBCATEGORIES_BY_CATEGORY,
 } from '../../data/mockData';
+=======
+>>>>>>> origin/master
 
 const ADMIN_NAV = [
   { id: 'overview', label: 'Overview', icon: ShieldIcon },
   { id: 'users', label: 'Users', icon: UsersIcon },
   { id: 'skills', label: 'Skills', icon: BookOpenIcon },
+<<<<<<< HEAD
   { id: 'rewards', label: 'Course rewards', icon: AwardIcon },
+=======
+>>>>>>> origin/master
   { id: 'requests', label: 'Learning requests', icon: CalendarIcon },
   { id: 'reports', label: 'Reports', icon: AlertCircleIcon },
   { id: 'reviews', label: 'Reviews', icon: StarIcon },
@@ -37,25 +46,34 @@ export function AdminPage() {
     reviews,
     adminReports,
     activityLog,
+<<<<<<< HEAD
     courseRewardRules,
+=======
+>>>>>>> origin/master
     toggleUserStatus,
     updateSkillModeration,
     resolveReport,
     toggleReviewVisibility,
+<<<<<<< HEAD
     updateCourseRewardRule,
     adminUpdateRequestStatus,
+=======
+>>>>>>> origin/master
   } = useApp();
 
   const [tab, setTab] = useState('overview');
   const [userSearch, setUserSearch] = useState('');
   const [requestStatusFilter, setRequestStatusFilter] = useState('All');
   const [logCategoryFilter, setLogCategoryFilter] = useState('All');
+<<<<<<< HEAD
   const [rewardDrafts, setRewardDrafts] = useState({});
   const [newRewardCategory, setNewRewardCategory] = useState(SKILL_CATEGORIES[0]);
   const [newRewardCourse, setNewRewardCourse] = useState(
     (SKILL_SUBCATEGORIES_BY_CATEGORY[SKILL_CATEGORIES[0]] || [])[0] || ''
   );
   const [newRewardPoints, setNewRewardPoints] = useState(60);
+=======
+>>>>>>> origin/master
 
   const allUsers = useMemo(() => [currentUser, ...peers], [currentUser, peers]);
 
@@ -484,6 +502,7 @@ export function AdminPage() {
           </div>
         )}
 
+<<<<<<< HEAD
         {tab === 'rewards' && (
           <div className="stack-lg">
             <div className="card">
@@ -656,6 +675,8 @@ export function AdminPage() {
           </div>
         )}
 
+=======
+>>>>>>> origin/master
         {tab === 'requests' && (
           <div className="card">
             <div className="card-header">
@@ -687,7 +708,10 @@ export function AdminPage() {
                     <th>Tutor proposal</th>
                     <th>Slot</th>
                     <th>Status</th>
+<<<<<<< HEAD
                     <th>Actions</th>
+=======
+>>>>>>> origin/master
                   </tr>
                 </thead>
                 <tbody>
@@ -721,6 +745,7 @@ export function AdminPage() {
                           {req.status}
                         </span>
                       </td>
+<<<<<<< HEAD
                       <td>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button
@@ -739,6 +764,8 @@ export function AdminPage() {
                           </button>
                         </div>
                       </td>
+=======
+>>>>>>> origin/master
                     </tr>
                   ))}
                 </tbody>
