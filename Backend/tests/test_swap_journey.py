@@ -44,6 +44,18 @@ class TestSkillSwapJourney(BaseAPITestCase):
             json={"skill_id": python_id, "skill_type": "LEARNING", "proficiency_level": "BEGINNER"},
         )
 
+        # Add Saturday availability for both Rakesh and Maya (2026-12-26 is Saturday)
+        self.client.post(
+            "/api/v1/availability",
+            headers=self.auth_header(rakesh_token),
+            json={"day_of_week": "SATURDAY", "start_time": "09:00:00", "end_time": "14:00:00", "timezone": "UTC"},
+        )
+        self.client.post(
+            "/api/v1/availability",
+            headers=self.auth_header(maya_token),
+            json={"day_of_week": "SATURDAY", "start_time": "09:00:00", "end_time": "14:00:00", "timezone": "UTC"},
+        )
+
         # Maya creates SWAP request: learn Python from Rakesh, offer Graphic Designing
         req_resp = self.client.post(
             "/api/v1/requests",
@@ -160,7 +172,11 @@ class TestSkillSwapJourney(BaseAPITestCase):
         self.assertEqual(read_resp.status_code, 200)
         self.assertTrue(read_resp.json()["is_read"])
 
-        # Complete Session 1 and review
+        # Confirm Session 1, then Complete Session 1 and review
+        self.client.patch(
+            f"/api/v1/sessions/{s1_id}/confirm",
+            headers=self.auth_header(maya_token),
+        )
         self.client.patch(
             f"/api/v1/sessions/{s1_id}/status",
             headers=self.auth_header(rakesh_token),

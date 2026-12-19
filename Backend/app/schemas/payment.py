@@ -8,6 +8,7 @@ from app.schemas.common import ORMModel
 
 class PaymentInitiateRequest(BaseModel):
     request_id: int = Field(gt=0)
+    session_id: int | None = Field(default=None, gt=0)
     amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     currency: str = Field(default="INR", min_length=3, max_length=3)
     gateway_name: str | None = Field(default="mock_gateway", max_length=50)
@@ -21,6 +22,7 @@ class PaymentVerifyRequest(BaseModel):
 class PaymentOut(ORMModel):
     payment_id: int
     request_id: int
+    session_id: int | None
     payer_id: int
     payee_id: int
     amount: Decimal

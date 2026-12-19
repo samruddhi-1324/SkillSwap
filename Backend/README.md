@@ -40,11 +40,15 @@ Backend/
    ```bash
    alembic upgrade head
    ```
+   This applies the full migration chain from `0001_initial_schema` through `0005_user_skill_desc_price`, including booking/session fields, badge metadata, skill category normalization, and user skill descriptions and prices.
+
+   The default SQLite database is `Backend/skillswap.db` (or the path configured by `DATABASE_URL`). This repository currently tracks that populated development database. Preserve a backup before database work, and do not include local database changes in feature commits. For a reproducible database, use the tracked Alembic migrations and optional seed script rather than relying on developer-specific records.
 
 4. **Seed sample data (optional)**
    ```bash
    python -m app.seed
    ```
+   Run this only when you want the sample records in your selected database.
 
 5. **Start the API server**
    ```bash

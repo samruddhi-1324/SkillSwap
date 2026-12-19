@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
 from app.models.badge import Badge
 from app.models.skill import Skill
+from app.services.skill_service import get_category_subcategories
 
 
 def _get_or_create_skill(db: Session, skill_name: str, category: str, description: str) -> Skill:
@@ -25,14 +26,9 @@ def _ensure_badge(db: Session, badge_name: str, description: str, points: int) -
 
 def seed_database(db: Session) -> None:
     """Populate default skill catalog and badges without creating demo users."""
-    _get_or_create_skill(db, "Python", "Software Engineering", "Python programming and backend APIs")
-    _get_or_create_skill(db, "Java", "Software Engineering", "Object-oriented Java development")
-    _get_or_create_skill(db, "Web Development", "Software Engineering", "Modern frontend and backend web apps")
-    _get_or_create_skill(db, "Figma", "Design & UI/UX", "UI design, auto-layout, and prototyping")
-    _get_or_create_skill(db, "Graphic Designing", "Design & UI/UX", "Visual design, typography, and branding")
-    _get_or_create_skill(db, "Photography", "Photography & Video", "Camera fundamentals, lighting, and composition")
-    _get_or_create_skill(db, "Spanish", "Languages", "Conversational Spanish and pronunciation")
-    _get_or_create_skill(db, "Ceramics", "Crafts & Ceramics", "Hand-building and clay basics")
+    for category, skill_names in get_category_subcategories().items():
+        for name in skill_names:
+            _get_or_create_skill(db, name, category, f"{name} ({category})")
 
     _ensure_badge(db, "First Session", "Completed your first learning or teaching session", 50)
     _ensure_badge(db, "Active Teacher", "Taught multiple sessions on SkillSwap", 100)

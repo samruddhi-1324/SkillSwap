@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from app.models.enums import ProficiencyLevel, SkillType
@@ -25,13 +26,19 @@ class SkillOut(ORMModel):
 
 
 class UserSkillCreateRequest(BaseModel):
-    skill_id: int = Field(gt=0)
+    skill_id: int | None = Field(default=None, gt=0)
+    custom_skill_name: str | None = Field(default=None, min_length=2, max_length=100)
+    custom_category: str | None = Field(default=None, max_length=100)
     skill_type: SkillType
     proficiency_level: ProficiencyLevel
+    description: str | None = None
+    price: Decimal | None = Field(default=None, ge=0)
 
 
 class UserSkillUpdateRequest(BaseModel):
     proficiency_level: ProficiencyLevel
+    description: str | None = None
+    price: Decimal | None = Field(default=None, ge=0)
 
 
 class UserSkillOut(ORMModel):
@@ -40,6 +47,8 @@ class UserSkillOut(ORMModel):
     skill_id: int
     skill_type: SkillType
     proficiency_level: ProficiencyLevel
+    description: str | None = None
+    price: Decimal | None = None
     created_at: datetime
     skill: SkillOut
 

@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "dev-only-insecure-secret-change-in-production"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 120
+    pending_booking_expire_hours: int = 24
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

@@ -68,12 +68,15 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_exception(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = jsonable_encoder(exc.errors())
+        first_msg = errors[0].get("msg") if errors else None
+        msg = f"Request validation failed: {first_msg}" if first_msg else "Request validation failed"
         return JSONResponse(
             status_code=422,
             content=_error_payload(
                 "VALIDATION_ERROR",
-                "Request validation failed",
-                jsonable_encoder(exc.errors()),
+                msg,
+                errors,
             ),
         )
 

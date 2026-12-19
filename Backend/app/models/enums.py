@@ -24,6 +24,7 @@ class RequestStatus(str, Enum):
     REJECTED = "REJECTED"
     CANCELLED = "CANCELLED"
     COMPLETED = "COMPLETED"
+    EXPIRED = "EXPIRED"
 
 
 class RequestType(str, Enum):
@@ -42,10 +43,25 @@ class DayOfWeek(str, Enum):
 
 
 class SessionStatus(str, Enum):
+    PENDING_CONFIRMATION = "PENDING_CONFIRMATION"
+    PENDING_PAYMENT = "PENDING_PAYMENT"
     SCHEDULED = "SCHEDULED"
+    IN_PROGRESS = "IN_PROGRESS"
     COMPLETED = "COMPLETED"
     CANCELLED = "CANCELLED"
     NO_SHOW = "NO_SHOW"
+    EXPIRED = "EXPIRED"
+
+
+class SessionMode(str, Enum):
+    ONLINE = "ONLINE"
+    OFFLINE = "OFFLINE"
+
+
+class BadgeLevel(str, Enum):
+    BRONZE = "BRONZE"
+    SILVER = "SILVER"
+    GOLD = "GOLD"
 
 
 class PaymentStatus(str, Enum):

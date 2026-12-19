@@ -7,7 +7,9 @@ from app.routers import (
     badges,
     discovery,
     messages,
+    notifications,
     payments,
+    progress,
     requests,
     reviews,
     sessions,
@@ -27,4 +29,6 @@ api_router.include_router(payments.router)
 api_router.include_router(messages.router)
 api_router.include_router(reviews.router)
 api_router.include_router(badges.router)
+api_router.include_router(notifications.router)
+api_router.include_router(progress.router)
 api_router.include_router(admin.router)

@@ -42,6 +42,28 @@ class TestAuthAndUsers(BaseAPITestCase):
         me_after = self.client.get("/api/v1/auth/me", headers=self.auth_header(token))
         self.assertEqual(me_after.status_code, 401)
 
+    def test_delete_profile_requires_correct_password(self) -> None:
+        _, token = self.register_user("Delete Me", "deleteme@example.com", password="Password123!")
+
+        bad_del = self.client.request(
+            "DELETE",
+            "/api/v1/users/me",
+            headers=self.auth_header(token),
+            json={"password": "WrongPassword"},
+        )
+        self.assertEqual(bad_del.status_code, 401)
+
+        ok_del = self.client.request(
+            "DELETE",
+            "/api/v1/users/me",
+            headers=self.auth_header(token),
+            json={"password": "Password123!"},
+        )
+        self.assertEqual(ok_del.status_code, 200)
+
+        me_after = self.client.get("/api/v1/auth/me", headers=self.auth_header(token))
+        self.assertEqual(me_after.status_code, 401)
+
     def test_two_factor_auth_email_and_sms(self) -> None:
         self.client.post(
             "/api/v1/auth/register",
