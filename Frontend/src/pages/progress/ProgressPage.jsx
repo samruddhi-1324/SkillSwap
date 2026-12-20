@@ -305,6 +305,7 @@ export function ProgressPage() {
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
+                      style={{ whiteSpace: 'normal', textAlign: 'left' }}
                       disabled={!item.all_completed}
                       onClick={() => {
                         setAchievedLevel(item.achieved_proficiency || 'INTERMEDIATE');

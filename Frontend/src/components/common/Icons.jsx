@@ -247,3 +247,21 @@ export function LockIcon(props) {
     </Svg>
   );
 }
+
+export function MenuIcon(props) {
+  return (
+    <Svg {...props}>
+      <line x1="3" y1="6" x2="21" y2="6" />
+      <line x1="3" y1="12" x2="21" y2="12" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </Svg>
+  );
+}
+
+export function ChevronLeftIcon(props) {
+  return (
+    <Svg {...props}>
+      <polyline points="15 18 9 12 15 6" />
+    </Svg>
+  );
+}

@@ -27,25 +27,8 @@ export function AdminLogin() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24,
-        backgroundColor: 'var(--bg-page)',
-      }}
-    >
-      <div
-        className="card"
-        style={{
-          width: '100%',
-          maxWidth: 420,
-          padding: '28px 30px',
-          borderRadius: 16,
-        }}
-      >
+    <div className="admin-login-wrap">
+      <div className="card admin-login-card">
         <div className="stat-icon" style={{ marginBottom: 14 }}>
           <ShieldIcon size={20} />
         </div>

@@ -475,15 +475,7 @@ export function AdminPage() {
                 ) : (
                   <div className="stack-sm">
                     {adminRequests.slice(0, 5).map((req) => (
-                      <div
-                        key={req.request_id}
-                        className="flex-between"
-                        style={{
-                          padding: '8px 0',
-                          borderBottom: '1px solid var(--border-subtle)',
-                          gap: 8,
-                        }}
-                      >
+                      <div key={req.request_id} className="admin-summary-row">
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13.5 }}>
                             {getSkillName(req.skill_id)}
@@ -493,7 +485,7 @@ export function AdminPage() {
                             {getUserName(req.learner_id)} → {getUserName(req.teacher_id)}
                           </div>
                         </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           <span className="badge badge-blue">{req.request_type}</span>
                           <span className={`badge ${REQUEST_STATUS_CLASS[req.request_status] || 'badge-gray'}`}>
                             {req.request_status}
@@ -523,15 +515,8 @@ export function AdminPage() {
                 ) : (
                   <div className="stack-sm">
                     {adminPayments.slice(0, 5).map((p) => (
-                      <div
-                        key={p.payment_id}
-                        className="flex-between"
-                        style={{
-                          padding: '8px 0',
-                          borderBottom: '1px solid var(--border-subtle)',
-                        }}
-                      >
-                        <div>
+                      <div key={p.payment_id} className="admin-summary-row">
+                        <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 600, fontSize: 13.5 }}>
                             ₹{Number(p.amount).toLocaleString('en-IN')} ({p.currency})
                           </div>
@@ -561,7 +546,7 @@ export function AdminPage() {
                   View all registered users and manage administrator roles.
                 </p>
               </div>
-              <div style={{ position: 'relative', width: 280 }}>
+              <div className="admin-search-wrap">
                 <SearchIcon
                   size={15}
                   color="var(--text-muted)"
@@ -728,15 +713,13 @@ export function AdminPage() {
             <div className="flex-between" style={{ flexWrap: 'wrap', gap: 10 }}>
               <input
                 type="text"
-                className="form-input"
-                style={{ maxWidth: 280 }}
+                className="form-input admin-filter-input"
                 placeholder="Search skills..."
                 value={skillSearch}
                 onChange={(e) => setSkillSearch(e.target.value)}
               />
               <select
-                className="form-select"
-                style={{ maxWidth: 220 }}
+                className="form-select admin-filter-select"
                 value={skillCategoryFilter}
                 onChange={(e) => setSkillCategoryFilter(e.target.value)}
               >
@@ -793,8 +776,7 @@ export function AdminPage() {
                 <p className="page-lead">All SWAP and PAID learning requests across the platform.</p>
               </div>
               <select
-                className="form-select"
-                style={{ maxWidth: 190 }}
+                className="form-select admin-filter-select"
                 value={requestStatusFilter}
                 onChange={(e) => setRequestStatusFilter(e.target.value)}
               >
@@ -864,8 +846,7 @@ export function AdminPage() {
                 <p className="page-lead">Scheduled, in-progress, completed, and cancelled learning sessions.</p>
               </div>
               <select
-                className="form-select"
-                style={{ maxWidth: 210 }}
+                className="form-select admin-filter-select"
                 value={sessionStatusFilter}
                 onChange={(e) => setSessionStatusFilter(e.target.value)}
               >

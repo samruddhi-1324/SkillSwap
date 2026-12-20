@@ -371,7 +371,7 @@ export function SessionsPage() {
                     </div>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
+                  <div className="session-card-meta-right">
                     <div style={{ fontWeight: 600 }}>
                       {ses.date} • {ses.time}
                     </div>
@@ -434,7 +434,7 @@ export function SessionsPage() {
                   </div>
                   <span className="badge badge-amber">{ses.session_status}</span>
                 </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                   {ses.session_status === 'PENDING_CONFIRMATION' && (
                     <button
                       type="button"
@@ -548,7 +548,7 @@ export function SessionsPage() {
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'right' }}>
+                <div className="session-card-meta-right">
                   <div style={{ fontWeight: 600 }}>{ses.date}</div>
                   <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
                     {ses.duration}
@@ -640,15 +640,7 @@ export function SessionsPage() {
                 toggleAvailability(label);
               }
             }}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr 1fr auto',
-              gap: 10,
-              alignItems: 'end',
-              marginBottom: 18,
-              paddingBottom: 16,
-              borderBottom: '1px solid var(--border-subtle)',
-            }}
+            className="availability-form"
           >
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Date</label>
@@ -711,7 +703,7 @@ export function SessionsPage() {
                       gap: 8,
                     }}
                   >
-                    <span className="flex-center" style={{ gap: 7, fontSize: 13.5 }}>
+                    <span className="flex-center" style={{ gap: 7, fontSize: 13.5, minWidth: 0, flexWrap: 'wrap' }}>
                       <ClockIcon size={15} /> {av.day_of_week}{' '}
                       {(() => {
                         const fmt = (t) => {
@@ -758,7 +750,7 @@ export function SessionsPage() {
                     gap: 8,
                   }}
                 >
-                  <span className="flex-center" style={{ gap: 7, fontSize: 13.5 }}>
+                  <span className="flex-center" style={{ gap: 7, fontSize: 13.5, minWidth: 0, flexWrap: 'wrap' }}>
                     <ClockIcon size={15} /> {slot}
                   </span>
                   <button

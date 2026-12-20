@@ -5,6 +5,7 @@ import { Avatar } from '../../components/common/Avatar';
 import { Modal } from '../../components/common/Modal';
 import { EmptyState } from '../../components/common/EmptyState';
 import {
+  ChevronLeftIcon,
   ClockIcon,
   MessageSquareIcon,
   SendIcon,
@@ -43,6 +44,7 @@ export function LearningPage() {
 
   const [tab, setTab] = useState('sent'); // 'sent' | 'incoming' | 'messages'
   const [activeThreadId, setActiveThreadId] = useState(threads[0]?.id || '');
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [draftMessage, setDraftMessage] = useState('');
   const [backendMessages, setBackendMessages] = useState([]);
 
@@ -343,7 +345,10 @@ export function LearningPage() {
 
   const openChatWithPartner = (partnerId) => {
     const match = userThreads.find((t) => String(t.partnerId) === String(partnerId));
-    if (match) setActiveThreadId(match.id);
+    if (match) {
+      setActiveThreadId(match.id);
+      setMobileChatOpen(true);
+    }
     setTab('messages');
   };
 
@@ -507,7 +512,7 @@ export function LearningPage() {
                         </div>
                       )}
                     </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       {br.request_status === 'ACCEPTED' && (
                         <button
                           type="button"
@@ -695,7 +700,7 @@ export function LearningPage() {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
                   {(req.status === 'Accepted' || req.status === 'Payment Completed') && (
                     <button
                       type="button"
@@ -990,23 +995,9 @@ export function LearningPage() {
       {/* MESSAGING */}
       {tab === 'messages' && (
         <div
-          className="card"
-          style={{
-            padding: 0,
-            overflow: 'hidden',
-            display: 'grid',
-            gridTemplateColumns: '300px 1fr',
-            minHeight: 520,
-          }}
+          className={`card chat-layout ${mobileChatOpen && activeThread ? 'has-active-thread' : ''}`}
         >
-          <div
-            style={{
-              borderRight: '1px solid var(--border-subtle)',
-              backgroundColor: 'var(--bg-subtle)',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
+          <div className="chat-sidebar">
             <div
               style={{
                 padding: '16px 18px',
@@ -1029,7 +1020,10 @@ export function LearningPage() {
                   <button
                     key={thread.id}
                     type="button"
-                    onClick={() => setActiveThreadId(thread.id)}
+                    onClick={() => {
+                      setActiveThreadId(thread.id);
+                      setMobileChatOpen(true);
+                    }}
                     style={{
                       width: '100%',
                       textAlign: 'left',
@@ -1049,8 +1043,8 @@ export function LearningPage() {
                       size={38}
                     />
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div className="flex-between">
-                        <strong style={{ fontSize: 13.5, color: 'var(--text-primary)' }}>
+                      <div className="flex-between" style={{ flexWrap: 'nowrap', alignItems: 'center' }}>
+                        <strong style={{ fontSize: 13.5, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {thread.partnerName}
                         </strong>
                         {thread.unread > 0 && (
@@ -1081,23 +1075,34 @@ export function LearningPage() {
           </div>
 
           {activeThread ? (
-            <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <div className="chat-pane">
               <div
                 className="flex-between"
                 style={{
-                  padding: '14px 20px',
+                  padding: '12px 16px',
                   borderBottom: '1px solid var(--border-subtle)',
+                  alignItems: 'center',
                 }}
               >
-                <div className="flex-center" style={{ gap: 11 }}>
+                <div className="flex-center" style={{ gap: 8, minWidth: 0 }}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm chat-back-btn"
+                    onClick={() => setMobileChatOpen(false)}
+                    aria-label="Back to conversations"
+                  >
+                    <ChevronLeftIcon size={18} />
+                  </button>
                   <Avatar
                     name={activeThread.partnerName}
                     color={activeThread.partnerColor}
-                    size={38}
+                    size={36}
                   />
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{activeThread.partnerName}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {activeThread.partnerName}
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {activeThread.skillTopic}
                     </div>
                   </div>
@@ -1115,7 +1120,7 @@ export function LearningPage() {
               <div
                 style={{
                   flex: 1,
-                  padding: 20,
+                  padding: 16,
                   overflowY: 'auto',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1128,9 +1133,9 @@ export function LearningPage() {
                   return (
                     <div
                       key={msg.id}
+                      className="chat-bubble-wrap"
                       style={{
                         alignSelf: isMine ? 'flex-end' : 'flex-start',
-                        maxWidth: '72%',
                       }}
                     >
                       <div
@@ -1143,6 +1148,7 @@ export function LearningPage() {
                           color: isMine ? '#ffffff' : 'var(--text-primary)',
                           border: isMine ? 'none' : '1px solid var(--border-subtle)',
                           boxShadow: 'var(--shadow-xs)',
+                          overflowWrap: 'anywhere',
                         }}
                       >
                         {msg.text}
@@ -1162,29 +1168,22 @@ export function LearningPage() {
                 })}
               </div>
 
-              <form
-                onSubmit={handleSend}
-                style={{
-                  padding: '14px 18px',
-                  borderTop: '1px solid var(--border-subtle)',
-                  display: 'flex',
-                  gap: 10,
-                }}
-              >
+              <form onSubmit={handleSend} className="chat-input-form">
                 <input
                   type="text"
                   className="form-input"
+                  style={{ minWidth: 0 }}
                   placeholder={`Message ${activeThread.partnerName}...`}
                   value={draftMessage}
                   onChange={(e) => setDraftMessage(e.target.value)}
                 />
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary" style={{ flexShrink: 0 }}>
                   <SendIcon size={15} /> Send
                 </button>
               </form>
             </div>
           ) : (
-            <div style={{ padding: 40 }}>Select a conversation</div>
+            <div style={{ padding: 40, color: 'var(--text-muted)' }}>Select a conversation</div>
           )}
         </div>
       )}
@@ -1375,11 +1374,10 @@ export function LearningPage() {
                         <button
                           key={slot.id}
                           type="button"
-                          className={`btn btn-sm ${isPicked ? 'btn-primary' : 'btn-secondary'}`}
-                          style={{ justifyContent: 'space-between', padding: '10px 14px' }}
+                          className={`btn btn-sm slot-option-btn ${isPicked ? 'btn-primary' : 'btn-secondary'}`}
                           onClick={toggleSlot}
                         >
-                          <span className="flex-center" style={{ gap: 8 }}>
+                          <span className="flex-center" style={{ gap: 8, flexWrap: 'wrap' }}>
                             <ClockIcon size={14} />
                             <strong>
                               {slot.dayShort}, {slot.session_date}
