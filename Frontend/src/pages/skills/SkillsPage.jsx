@@ -150,15 +150,8 @@ export function SkillsPage() {
   };
 
   const renderSkillRow = (skill) => (
-    <div
-      key={skill.id}
-      className="flex-between"
-      style={{
-        padding: '12px 0',
-        borderBottom: '1px solid var(--border-subtle)',
-      }}
-    >
-      <div style={{ minWidth: 0 }}>
+    <div key={skill.id} className="skill-row">
+      <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{ fontWeight: 600, fontSize: 14.5, color: 'var(--text-primary)' }}>
           {skill.name}
         </div>
@@ -168,7 +161,7 @@ export function SkillsPage() {
           </div>
         )}
       </div>
-      <div className="flex-center" style={{ gap: 8, flexWrap: 'wrap' }}>
+      <div className="skill-row-meta">
         {skill.mode === 'teach' && skill.price != null && Number(skill.price) > 0 && (
           <span className="badge badge-amber">₹{Number(skill.price)}</span>
         )}

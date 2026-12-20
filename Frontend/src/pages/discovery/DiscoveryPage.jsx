@@ -255,7 +255,7 @@ export function DiscoveryPage() {
         <div className="form-label" style={{ marginBottom: 8 }}>
           Skill to learn
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="search-bar-row">
           <div style={{ position: 'relative', flex: 1 }}>
             <SearchIcon
               size={17}
@@ -399,7 +399,7 @@ export function DiscoveryPage() {
                 {(primarySkill || peer.experience) && (
                   <div
                     className="flex-center"
-                    style={{ gap: 10, fontSize: 13, color: 'var(--text-muted)' }}
+                    style={{ gap: 10, fontSize: 13, color: 'var(--text-muted)', flexWrap: 'wrap' }}
                   >
                     {primarySkill && (
                       <span className="badge badge-blue">{primarySkill.level}</span>
@@ -498,7 +498,7 @@ export function DiscoveryPage() {
                   )}
                 </div>
 
-                <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+                <div className="card-actions-row">
                   <button
                     type="button"
                     className="btn btn-secondary"
@@ -568,20 +568,20 @@ export function DiscoveryPage() {
       >
         {selectedTeacher && (
           <div className="stack-md">
-            <div className="flex-center" style={{ gap: 14 }}>
+            <div className="flex-center" style={{ gap: 14, flexWrap: 'wrap' }}>
               <Avatar
                 name={selectedTeacher.name}
                 color={selectedTeacher.avatarColor}
                 size={60}
               />
-              <div>
+              <div style={{ minWidth: 0, flex: '1 1 200px' }}>
                 <h3 style={{ margin: 0, fontSize: 20 }}>{selectedTeacher.name}</h3>
                 <div style={{ color: 'var(--text-muted)', fontSize: 13.5 }}>
                   {selectedTeacher.headline}
                 </div>
                 <div
                   className="flex-center"
-                  style={{ gap: 8, marginTop: 4, fontSize: 12.5, color: 'var(--text-muted)' }}
+                  style={{ gap: 8, marginTop: 4, fontSize: 12.5, color: 'var(--text-muted)', flexWrap: 'wrap' }}
                 >
                   <span className="flex-center" style={{ gap: 4 }}>
                     <MapPinIcon size={13} /> {selectedTeacher.location}

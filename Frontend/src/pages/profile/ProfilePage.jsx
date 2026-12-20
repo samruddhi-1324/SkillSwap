@@ -182,7 +182,7 @@ export function ProfilePage() {
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
               {!isCreate && (
                 <button
                   type="button"
@@ -209,25 +209,17 @@ export function ProfilePage() {
       </div>
 
       {/* Top Profile Summary Card (matches Figma) */}
-      <div className="card" style={{ padding: 24 }}>
+      <div className="card profile-header-card">
         <div className="flex-between">
-          <div className="flex-center" style={{ gap: 16 }}>
+          <div className="profile-header-identity">
             <Avatar
               name={currentUser.name}
               src={currentUser.avatarUrl}
               color={currentUser.avatarColor}
-              size={92}
+              size={76}
             />
-            <div>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 32,
-                  fontWeight: 700,
-                  letterSpacing: '-0.03em',
-                  lineHeight: 1.15,
-                }}
-              >
+            <div style={{ minWidth: 0 }}>
+              <h2 className="profile-header-name">
                 {currentUser.name}
               </h2>
               <div
@@ -249,7 +241,7 @@ export function ProfilePage() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="profile-header-actions">
             <button
               type="button"
               className="btn btn-secondary"
@@ -273,14 +265,7 @@ export function ProfilePage() {
       </div>
 
       {/* Two-column Detail Layout (matches Figma) */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1.35fr 1fr',
-          gap: 18,
-          alignItems: 'start',
-        }}
-      >
+      <div className="profile-detail-grid">
         <div className="stack-md">
           <div className="card">
             <h3 className="card-title" style={{ marginBottom: 8 }}>

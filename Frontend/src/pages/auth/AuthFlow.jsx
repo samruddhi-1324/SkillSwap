@@ -151,16 +151,7 @@ export function AuthFlow() {
         </button>
       </header>
 
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '28px 20px 22px',
-        }}
-      >
+      <div className="auth-main">
         <div
           style={{
             flex: 1,
@@ -171,27 +162,10 @@ export function AuthFlow() {
             width: '100%',
           }}
         >
-          <div
-            className="card"
-            style={{
-              width: '100%',
-              maxWidth: 474,
-              padding: '28px 30px',
-              borderRadius: 16,
-              borderColor: '#e0e7f3',
-            }}
-          >
+          <div className="card auth-card">
             {authView === 'login' && (
               <form onSubmit={handleLoginSubmit} noValidate>
-                <h1
-                  style={{
-                    margin: '0 0 6px',
-                    fontSize: 34,
-                    fontWeight: 700,
-                    letterSpacing: '-0.9px',
-                    lineHeight: 1.2,
-                  }}
-                >
+                <h1 className="auth-title">
                   Log in to SkillSwap
                 </h1>
                 <p style={{ margin: '0 0 18px', color: 'var(--text-muted)', fontSize: 15 }}>
@@ -310,14 +284,7 @@ export function AuthFlow() {
 
             {authView === 'register' && (
               <form onSubmit={handleRegisterSubmit} noValidate>
-                <h1
-                  style={{
-                    margin: '0 0 6px',
-                    fontSize: 32,
-                    fontWeight: 700,
-                    letterSpacing: '-0.8px',
-                  }}
-                >
+                <h1 className="auth-title auth-title-sm">
                   Create your account
                 </h1>
                 <p style={{ margin: '0 0 18px', color: 'var(--text-muted)', fontSize: 15 }}>
